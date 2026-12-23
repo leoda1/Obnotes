@@ -82,6 +82,7 @@ PTX 基础：（暂无）
 ### 6-通信Kernel.md
 P2P 与互联：
 1. 同一行 Triton store 怎样写到邻卡：IPC 或 TLE 提供对端显存映射，当前编译后端生成设备写指令。[[kernel/6-通信Kernel#P2P 与互联]]
+- Channel 多能否覆盖全互联？固定环序只增加同一后继的并行流，改变后继才能分散目的卡；逻辑边不等于物理链路。[[kernel/6-通信Kernel#P2P 与互联]]
 
 通信协议：
 1. KV迁移的batch是什么粒度：MHA slice按层分别提交K/V，列表项为单token的head切片，relay slot另行打包。[[kernel/6-通信Kernel#KV 缓存分片与批量传输]]
@@ -105,6 +106,9 @@ P2P 与互联：
 - mHC 后能否把 AG 推到投影之后？四路状态留在本地，按下游实际读取的张量和精度比较每行字节数；Indexer 的 FP32 分支可能让通信翻倍。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
 - Ring 改成 push 型 two-shot 要重新切行吗？owner 与 pid 的整行分工可复用，各源直发 owner 后要分别确认到齐，Norm 后再分发。[[kernel/6-通信Kernel#Ring channel 与 program 分工]]
 10. TP8 的 ring 通信量怎样算？RS 和 AG 各发 7 个行块，每卡合计发送完整张量的 14/8，与同精度 ring AR 相同。两阶段之间每卡只算 1/8 的 token 行。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
+- ring 每卡要留多少显存？按跳分槽时纯 AG 每套 W−1 块，RS+AG 每套 2(W−1) 块，奇偶双缓冲再乘 2；TP8、8192 行、4096 列 BF16 的 RS+AG 数据槽共 224 MiB。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
+- 1024 行如何映射到 slot？64 个通道各占每个 chunk 的 16 行，条带为 128 KiB。TP8 每卡每通道 RS 和 AG 各发 7 块。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
+- 集合通信是否等全员到齐才首发？IPC ring 首跳可直接写；完整 RS、AG 交替且分区时，跨阶段依赖可保护同名槽跨轮复用（推断）。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
 8. 每个 pid 单独拼 GEMM tile 有什么代价：尾块随 pid 重复补齐，矩阵有效行占比取决于每个 pid 的行数。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
 - BW1101 的 mHC 单分片要算完整 K 吗？S8 每块做 64 行的 2048 列，S1 每块做 16 行的全部 16384 列；K 循环变 8 倍，块内乘加数只变 2 倍。[[kernel/6-通信Kernel#RS 与逐行算子融合]]
 9. mHC 的 8 行归属怎样配合 128 行 GEMM？16 个 block 共享行组，各在自己的 K 段做 16 轮 BK=64 的点积，最后各自归约 8 行。[[kernel/6-通信Kernel#RS 与逐行算子融合]]

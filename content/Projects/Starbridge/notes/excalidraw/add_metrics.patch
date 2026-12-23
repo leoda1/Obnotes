@@ -1,0 +1,280 @@
+diff --git a/python/sglang/srt/disaggregation/mooncake/conn.py b/python/sglang/srt/disaggregation/mooncake/conn.py
+index 634f2eae5b..0a932c85d1 100644
+--- a/python/sglang/srt/disaggregation/mooncake/conn.py
++++ b/python/sglang/srt/disaggregation/mooncake/conn.py
+@@ -13,6 +13,7 @@ from typing import List, Optional, Tuple
+ 
+ import numpy as np
+ import numpy.typing as npt
++import zmq
+ 
+ from sglang.srt.disaggregation.base.conn import KVArgs, KVPoll, StateType
+ from sglang.srt.disaggregation.common.conn import (
+@@ -194,6 +195,27 @@ class MooncakeKVManager(CommonKVManager):
+         super().__init__(args, disaggregation_mode, server_args, is_mla_backend)
+         self.init_engine()
+         self.register_buffer_to_engine()
++        self._transfer_sockets = threading.local()
++        self._transfer_data_logged = False
++        self._tp_slice_logged = False
++        self._batch_metrics = None
++        if (
++            server_args.enable_metrics
++            and disaggregation_mode == DisaggregationMode.PREFILL
++        ):
++            from sglang.srt.disaggregation.mooncake.metrics import BatchTransferMetrics
++
++            self._batch_metrics = BatchTransferMetrics(
++                {
++                    **(server_args.extra_metric_labels or {}),
++                    "model_name": server_args.served_model_name,
++                    "engine_type": "prefill",
++                    "tp_rank": args.engine_rank,
++                    "pp_rank": self.pp_rank,
++                    "cp_rank": self.attn_cp_rank,
++                    "dp_rank": self.system_dp_rank,
++                }
++            )
+         self.enable_staging = envs.SGLANG_DISAGG_STAGING_BUFFER.get()
+         if self.disaggregation_mode == DisaggregationMode.PREFILL:
+             self.start_prefill_thread()
+@@ -254,6 +276,20 @@ class MooncakeKVManager(CommonKVManager):
+     def init_engine(self):
+         self.engine = get_mooncake_transfer_engine()
+ 
++    def _connect(self, endpoint: str, is_ipv6: bool = False):
++        # Different transfer queues must not share a ZMQ socket.
++        if not hasattr(self._transfer_sockets, "sockets"):
++            self._transfer_sockets.sockets = {}
++        sockets = self._transfer_sockets.sockets
++        key = (endpoint, is_ipv6)
++        if key not in sockets:
++            socket = zmq.Context.instance().socket(zmq.PUSH)
++            if is_ipv6:
++                socket.setsockopt(zmq.IPV6, 1)
++            socket.connect(endpoint)
++            sockets[key] = socket
++        return sockets[key]
++
+     def register_buffer_to_engine(self):
+         # Batch register KV data buffers
+         if self.kv_args.kv_data_ptrs and self.kv_args.kv_data_lens:
+@@ -559,6 +595,7 @@ class MooncakeKVManager(CommonKVManager):
+         ret = self._transfer_data(
+             mooncake_session_id,
+             [(staging_buffer.get_ptr(), dst_write_ptr, per_rank_bytes)],
++            kind="staging",
+         )
+         if ret != 0:
+             raise RuntimeError(
+@@ -569,13 +606,40 @@ class MooncakeKVManager(CommonKVManager):
+             )
+         return ret
+ 
+-    def _transfer_data(self, mooncake_session_id, transfer_blocks):
++    def _timed_batch_transfer(
++        self, path, mooncake_session_id, src_addrs, dst_addrs, lengths
++    ):
++        if self._batch_metrics is None:
++            return self.engine.batch_transfer_sync(
++                mooncake_session_id, src_addrs, dst_addrs, lengths
++            )
++        byte_count = sum(lengths)
++        result = None
++        start_ns = time.perf_counter_ns()
++        try:
++            result = self.engine.batch_transfer_sync(
++                mooncake_session_id, src_addrs, dst_addrs, lengths
++            )
++            return result
++        finally:
++            elapsed_ns = time.perf_counter_ns() - start_ns
++            self._batch_metrics.observe(
++                path, len(lengths), byte_count, elapsed_ns, result == 0
++            )
++
++    def _transfer_data(
++        self, mooncake_session_id, transfer_blocks, *, kind="aux_or_state"
++    ):
+         if not transfer_blocks:
+             return 0
+ 
+         src_addrs, dst_addrs, lengths = zip(*transfer_blocks)
+-        return self.engine.batch_transfer_sync(
+-            mooncake_session_id, list(src_addrs), list(dst_addrs), list(lengths)
++        return self._timed_batch_transfer(
++            f"_transfer_data/{kind}",
++            mooncake_session_id,
++            list(src_addrs),
++            list(dst_addrs),
++            list(lengths),
+         )
+ 
+     def _send_kvcache_generic(
+@@ -587,6 +651,8 @@ class MooncakeKVManager(CommonKVManager):
+         prefill_data_indices: npt.NDArray[np.int32],
+         dst_data_indices: npt.NDArray[np.int32],
+         executor: concurrent.futures.ThreadPoolExecutor,
++        *,
++        kind: str = "kv",
+     ) -> int:
+         """
+         Generic KV cache transfer supporting both MHA and MLA architectures.
+@@ -655,15 +721,31 @@ class MooncakeKVManager(CommonKVManager):
+         # Worker function for processing a single layer
+         def process_layer(src_ptr: int, dst_ptr: int, item_len: int) -> int:
+             transfer_blocks = set_transfer_blocks(src_ptr, dst_ptr, item_len)
+-            return self._transfer_data(mooncake_session_id, transfer_blocks)
++            return self._transfer_data(
++                mooncake_session_id, transfer_blocks, kind=f"{kind}_per_layer"
++            )
+ 
+         # Worker function for processing all layers in a batch
+         def process_layers(layers_params: List[Tuple[int, int, int]]) -> int:
+             transfer_blocks = []
+             for src_ptr, dst_ptr, item_len in layers_params:
+                 transfer_blocks.extend(set_transfer_blocks(src_ptr, dst_ptr, item_len))
+-            return self._transfer_data(mooncake_session_id, transfer_blocks)
++            return self._transfer_data(
++                mooncake_session_id, transfer_blocks, kind=f"{kind}_all_layers"
++            )
+ 
++        if kind == "kv" and not self._transfer_data_logged:
++            with self.session_lock:
++                if not self._transfer_data_logged:
++                    self._transfer_data_logged = True
++                    logger.info(
++                        "Mooncake KV path=_transfer_data rank=%s session=%s "
++                        "mode=%s layers=%s",
++                        self.kv_args.engine_rank,
++                        mooncake_session_id,
++                        "per_layer" if self.enable_custom_mem_pool else "all_layers",
++                        len(layers_params),
++                    )
+         if self.enable_custom_mem_pool:
+             futures = [
+                 executor.submit(
+@@ -847,11 +929,28 @@ class MooncakeKVManager(CommonKVManager):
+             dst_addr_list = dst_slice_addrs.reshape(-1).tolist()
+             total_slices = len(src_addr_list)
+             length_list = [heads_bytes_per_token_to_send] * total_slices
+-            return self.engine.batch_transfer_sync(
+-                mooncake_session_id, src_addr_list, dst_addr_list, length_list
++            if not self._tp_slice_logged:
++                with self.session_lock:
++                    if not self._tp_slice_logged:
++                        self._tp_slice_logged = True
++                        logger.info(
++                            "Mooncake transfer path=process_layer_tp_aware "
++                            "rank=%s session=%s slices=%s bytes=%s",
++                            self.kv_args.engine_rank,
++                            mooncake_session_id,
++                            total_slices,
++                            total_slices * heads_bytes_per_token_to_send,
++                        )
++            return self._timed_batch_transfer(
++                "process_layer_tp_aware",
++                mooncake_session_id,
++                src_addr_list,
++                dst_addr_list,
++                length_list,
+             )
+ 
+         futures = []
++        # if model has 64 layers, 1 chunk equal to 128 batch_transfer_sync calls
+         for i in range(layers_current_pp_stage):
+             futures.append(
+                 executor.submit(process_layer_tp_aware, src_k_ptrs[i], dst_k_ptrs[i])
+@@ -1072,6 +1171,7 @@ class MooncakeKVManager(CommonKVManager):
+                         prefill_data_indices=np.array(src_indices, dtype=np.int32),
+                         dst_data_indices=np.array(dst_indices_local, dtype=np.int32),
+                         executor=executor,
++                        kind="state",
+                     )
+                     or rc
+                 )
+diff --git a/python/sglang/srt/disaggregation/mooncake/metrics.py b/python/sglang/srt/disaggregation/mooncake/metrics.py
+new file mode 100644
+index 0000000000..65e568860b
+--- /dev/null
++++ b/python/sglang/srt/disaggregation/mooncake/metrics.py
+@@ -0,0 +1,79 @@
++"""Prometheus observations of Python batch_transfer_sync calls."""
++
++from functools import lru_cache
++
++
++class BatchTransferMetrics:
++    def __init__(self, labels, registry=None):
++        # Import only after SGLang has configured PROMETHEUS_MULTIPROC_DIR.
++        from prometheus_client import REGISTRY, Counter, Histogram
++
++        registry = REGISTRY if registry is None else registry
++        names = [*labels, "path"]
++        self.label_values = tuple(labels.values())
++        self.calls = Counter(
++            "sglang:transfer_batch_calls_total",
++            "Returned synchronous transfer calls, including exceptions.",
++            [*names, "outcome"],
++            registry=registry,
++        )
++        specs = (
++            (
++                "slices",
++                "Address-list entries per returned call, including failures.",
++                (1, 4, 16, 64, 256, 1024, 4096, 16384),
++            ),
++            (
++                "bytes",
++                "Requested payload bytes per returned call, including failures.",
++                (
++                    1024,
++                    4096,
++                    16384,
++                    65536,
++                    262144,
++                    1048576,
++                    4194304,
++                    16777216,
++                    67108864,
++                ),
++            ),
++            (
++                "duration_seconds",
++                "Successful synchronous call duration, excluding preparation and metrics.",
++                (0.00001, 0.00005, 0.0001, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1, 1),
++            ),
++            (
++                "bandwidth_bytes_per_second",
++                "Successful batch bytes divided by call duration; not NIC aggregate throughput.",
++                (1e6, 1e7, 1e8, 1e9, 5e9, 1e10, 2.5e10, 5e10, 1e11, 2e11),
++            ),
++        )
++        self.histograms = tuple(
++            Histogram(
++                f"sglang:transfer_batch_{name}",
++                description,
++                names,
++                buckets=buckets,
++                registry=registry,
++            )
++            for name, description, buckets in specs
++        )
++
++    @lru_cache(maxsize=None)
++    def _path_metrics(self, path):
++        values = (*self.label_values, path)
++        return (
++            self.calls.labels(*values, "ok"),
++            self.calls.labels(*values, "failed"),
++            *(metric.labels(*values) for metric in self.histograms),
++        )
++
++    def observe(self, path, slices, byte_count, elapsed_ns, success):
++        ok, failed, sizes, byte_sizes, durations, bandwidths = self._path_metrics(path)
++        (ok if success else failed).inc()
++        sizes.observe(slices)
++        byte_sizes.observe(byte_count)
++        if success and elapsed_ns > 0:
++            durations.observe(elapsed_ns / 1e9)
++            bandwidths.observe(byte_count * 1e9 / elapsed_ns)
