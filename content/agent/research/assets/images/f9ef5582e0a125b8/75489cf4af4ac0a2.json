@@ -1,0 +1,10 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261125T063405-4085cf5c/evidence/f9ef5582e0a125b8/step_time_by_shape.png",
+    "caption": "作者原图：1×H200、Wan2.1 T2V 1.3B、CFG开启且layerwise offload关闭，四种shape的ABBA中位step时间；小shape受launch限制，大shape约持平，非H3或最终head全面验证。",
+    "figure": "PR2047 step_time_by_shape, source asset commit ed672b9c3fa92cc97ea78c5cf0abb966b9d08b27",
+    "source_url": "https://raw.githubusercontent.com/arun-elr/FastVideo/ed672b9c3fa92cc97ea78c5cf0abb966b9d08b27/fastvideo-wan-cudagraph/step_time_by_shape.png",
+    "vault_path": "assets/images/f9ef5582e0a125b8/dd4ab9a40d9f49f2d009.png",
+    "sha256": "dd4ab9a40d9f49f2d009e8cd0c0a4f444e4261d5e1fcf3accd056755d7cd975a"
+  }
+]

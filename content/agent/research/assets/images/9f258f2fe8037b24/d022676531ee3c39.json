@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261129T063030-19f16bb6/figures/7acec28e6805ce88.png",
+    "figure": "Figure 7",
+    "caption": "原论文的层pipeline与Stream-Batch数据流：不同去噪阶段的latent在rank间流动，填充之后每micro-step产出。不是文本PD交接图。",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/698cfaf72a208aef2e78bcac55b74328-Paper-Conference.pdf#page=7",
+    "vault_path": "assets/images/9f258f2fe8037b24/ee4970dca80b151524ce.png",
+    "sha256": "ee4970dca80b151524ceeb84cda5ea60fa428f45a8bfbf6b557167504369a722"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261129T063030-19f16bb6/figures/d3fc71a17df03492.png",
+    "figure": "Figure 9",
+    "caption": "14B在H100 NVLink的吞吐：58.28FPS只对应512×512、一步、4卡；480p同配置39.24，四步分别31.62/20.05。",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/698cfaf72a208aef2e78bcac55b74328-Paper-Conference.pdf#page=8",
+    "vault_path": "assets/images/9f258f2fe8037b24/15843b03648681ece298.png",
+    "sha256": "15843b03648681ece2980006e74e9111b760fda90f8fd1fe893967fb6123aeaa"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261129T063030-19f16bb6/figures/254924f78e9bfff5.png",
+    "figure": "Table 1",
+    "caption": "单H100、512×512、一步在线V2V的延迟与jitter；baseline为CausVid+StreamVAE。0.2% miss只针对1秒预算下该实验，未给长期生产保证。",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/698cfaf72a208aef2e78bcac55b74328-Paper-Conference.pdf#page=10",
+    "vault_path": "assets/images/9f258f2fe8037b24/40eeefd193b09e66afad.png",
+    "sha256": "40eeefd193b09e66afad72d8d61243759cecbf43fc263cb6f87f9e807c3d2170"
+  }
+]

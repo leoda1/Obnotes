@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261115T063123-06082689/figures/b22e83f6c5a06fd3.png",
+    "caption": "论文表1：8B200、FP8、batch1长上下文prefill；模型与framework各有不同收益，保守实现结果。",
+    "figure": "表1 PDF第7页",
+    "source_url": "https://arxiv.org/pdf/2607.11976v5",
+    "vault_path": "assets/images/3ee84af76a73b460/47e95353088f3f82e33b.png",
+    "sha256": "47e95353088f3f82e33b0127a07fe4f48a12839a332029660978d92ae29b621c"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261115T063123-06082689/figures/f9bcda5a5e24fd16.png",
+    "caption": "论文表2/3：CP8下GLM/DeepSeek的1M收益均1.17x；两针检索样本有限，不能当全任务无损保证。",
+    "figure": "表2/3 PDF第8页",
+    "source_url": "https://arxiv.org/pdf/2607.11976v5",
+    "vault_path": "assets/images/3ee84af76a73b460/6af42173488f5adcb6df.png",
+    "sha256": "6af42173488f5adcb6dfcb4347e0ae9433958c4bd0d11020cc0b78694328d5d3"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261115T063123-06082689/figures/615920dab6691e53.png",
+    "caption": "论文图4：LiteDSA单独attention微测，不包含indexer/top-k，不应与prefill倍率相乘。",
+    "figure": "图4 PDF第10页",
+    "source_url": "https://arxiv.org/pdf/2607.11976v5",
+    "vault_path": "assets/images/3ee84af76a73b460/b7d280135ef5860ee9d7.png",
+    "sha256": "b7d280135ef5860ee9d73d3333999ef4dc0148e66100daf8c5e8592acd082b6a"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261115T063123-06082689/evidence/5bf860381fe93667/h3-beach.jpg",
+    "caption": "作者V2 seed0首/中/末帧，上排unreduced、下排reduced；人物变化可见，不能称无损。",
+    "figure": "FastH3 V2 beach原图",
+    "source_url": "https://github.com/hao-ai-lab/FastVideo/pull/2004",
+    "vault_path": "assets/images/5bf860381fe93667/20d92e34a93d695fa1e0.jpg",
+    "sha256": "20d92e34a93d695fa1e0cbd993c26da6d76475ec8a44d6d1a05d2b8546d408c1"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261115T063123-06082689/evidence/5bf860381fe93667/h3-omni.jpg",
+    "caption": "作者Omni reference例，上排unreduced、下排reduced；构图/姿态变化，静帧不能证明时序或音频质量。",
+    "figure": "FastH3 Omni原图",
+    "source_url": "https://github.com/hao-ai-lab/FastVideo/pull/2004",
+    "vault_path": "assets/images/5bf860381fe93667/8f50f5cb2afe6bf8155b.jpg",
+    "sha256": "8f50f5cb2afe6bf8155b5221a5d06c1cff5247428816b8c613b9167fde6a42d4"
+  }
+]

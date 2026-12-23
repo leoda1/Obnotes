@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261112T063040-7f48519a/evidence/9b7226d4d6414a32/method.png",
+    "caption": "先LR、后mixed；两分辨率各自完整K/V，火焰为需训练组件。原图，不代表已核验实现API。",
+    "figure": "图2 方法",
+    "source_url": "https://arxiv.org/html/2611.12069v1",
+    "vault_path": "assets/images/9b7226d4d6414a32/83220765d468efebbdef.png",
+    "sha256": "83220765d468efebbdef7de0a8b2738335d2b0addb935883f6d47e99e927875a"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261112T063040-7f48519a/evidence/9b7226d4d6414a32/decoder.png",
+    "caption": "HR填补LR latent缺口后上采样，mixer预测LR侧残差，再一次VAE decode。",
+    "figure": "图5 解码器",
+    "source_url": "https://arxiv.org/html/2611.12069v1",
+    "vault_path": "assets/images/9b7226d4d6414a32/19f554d21dcf4692e9b8.png",
+    "sha256": "19f554d21dcf4692e9b8443369475085f3ffb3b3cba048271bac397545920048"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261112T063040-7f48519a/figures/801b75671e148d47.png",
+    "caption": "作者表1。单B200去噪speedup，k40/k25不同配置；full-HR质量指标仍更高，14B同预算MPEG并非最快。",
+    "figure": "表1 PDF第7页裁切",
+    "source_url": "https://arxiv.org/pdf/2611.12069v1",
+    "vault_path": "assets/images/9b7226d4d6414a32/6f0fc9914e49829848ed.png",
+    "sha256": "6f0fc9914e49829848ed12559026c32fddb42e1e215ea2bda4ceecda6fb6a1b2"
+  }
+]

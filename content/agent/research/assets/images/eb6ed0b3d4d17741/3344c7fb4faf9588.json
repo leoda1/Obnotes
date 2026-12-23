@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261110T063503-efa13d35/native-2s.png",
+    "caption": "FastVideo #2048 作者对比帧：native Triton，固定prompt/seed的约2秒画面。",
+    "figure": "图1",
+    "source_url": "https://github.com/user-attachments/assets/aae03d14-282a-4713-a3e0-beae129bae81",
+    "vault_path": "assets/images/eb6ed0b3d4d17741/e1fc9d2865f1d5ec0214.png",
+    "sha256": "e1fc9d2865f1d5ec02148b48bfdd25615caa12483fa99b97eab7e4adf05f2180"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261110T063503-efa13d35/gluon-2s.png",
+    "caption": "FastVideo #2048 作者对比帧：Gluon SM120路径，固定prompt/seed的约2秒画面。",
+    "figure": "图2",
+    "source_url": "https://github.com/user-attachments/assets/ce8b89b8-a744-4842-be06-dfdeb4a8e8cd",
+    "vault_path": "assets/images/eb6ed0b3d4d17741/0ae6b3e6a714540b6e59.png",
+    "sha256": "0ae6b3e6a714540b6e5998380c8955968b8c5943d3baaf071ab709c045df2c5f"
+  }
+]

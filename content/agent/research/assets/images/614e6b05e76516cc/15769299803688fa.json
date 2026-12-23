@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/196e3ac7e029a6b6fd4440c96becea9a44a1452b/docs/source/image/rdma-crossrail-without-pxn.png",
+    "caption": "未启用 PXN 的跨 rail fan-in；官方设计图。",
+    "figure": "PXN disabled",
+    "source_url": "https://github.com/kvcache-ai/Mooncake/pull/4898",
+    "vault_path": "assets/images/614e6b05e76516cc/518b2a6724e1145b6bc0.png",
+    "sha256": "518b2a6724e1145b6bc0e576e746281ceb30d6585aa980837d3818bffa9307ac"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/196e3ac7e029a6b6fd4440c96becea9a44a1452b/docs/source/image/rdma-crossrail-with-pxn.png",
+    "caption": "本地 proxy GPU 中转后同轨发送；官方设计图，不是本机实测。",
+    "figure": "PXN enabled",
+    "source_url": "https://github.com/kvcache-ai/Mooncake/pull/4898",
+    "vault_path": "assets/images/614e6b05e76516cc/d6c9c5fefa4f9311dd90.png",
+    "sha256": "d6c9c5fefa4f9311dd90c764b10dad11b7d00a5e92cd6d4ca89e658d0444668a"
+  }
+]

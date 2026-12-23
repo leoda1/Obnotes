@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261123T063255-49a7646a/figures/dbb723385d92f7f6.png",
+    "caption": "TRQ图3：离散平面旋转树集中均值，再由Hadamard展开；原PDF第6页，非对时间轴直接旋转。",
+    "figure": "Figure 3",
+    "source_url": "https://arxiv.org/pdf/2611.26334v1",
+    "vault_path": "assets/images/d43d470e9d542a53/1ef7496ed311628a892e.png",
+    "sha256": "1ef7496ed311628a892e7bb62ee453c59b55f242c32d094152a5313405f93cb9"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261123T063255-49a7646a/figures/8c3ce6c7813e8db2.png",
+    "caption": "TRQ表1：压缩、运行时间和质量同时报告；runtime/dense越低越好，720p压缩预算并非严格相同。",
+    "figure": "Table 1",
+    "source_url": "https://arxiv.org/pdf/2611.26334v1",
+    "vault_path": "assets/images/d43d470e9d542a53/26cb915fce86811e15ce.png",
+    "sha256": "26cb915fce86811e15cecf54354c30a172a2578c0aa2d4d9e5bd33af24da676b"
+  }
+]

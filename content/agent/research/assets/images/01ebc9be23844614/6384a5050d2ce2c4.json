@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261111T063302-b70042ac/figures/6a2867a210b37dd7.png",
+    "caption": "论文图2：主stream消费较早层selection，side stream生产供后续层使用的索引；首次消费前join。按正文数据流解释，非源码函数核实。",
+    "figure": "图2（PDF第4页裁切）",
+    "source_url": "https://arxiv.org/pdf/2611.03768v1",
+    "vault_path": "assets/images/01ebc9be23844614/4d44bdab4f48d5ba0d2f.png",
+    "sha256": "4d44bdab4f48d5ba0d2fefefaf36a53b53122af3cb12fe70c5e6313866eba5d9"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261111T063302-b70042ac/figures/a1e74ac2cb5c5417.png",
+    "caption": "单请求表1：DeepSeek使用融合版，GLM使用stream版；各百分数相对同格base，不是相互之间的speedup。",
+    "figure": "表1（PDF第6页裁切）",
+    "source_url": "https://arxiv.org/pdf/2611.03768v1",
+    "vault_path": "assets/images/01ebc9be23844614/3d582cd7d687d7a29ac3.png",
+    "sha256": "3d582cd7d687d7a29ac336a5dfa1f2257f58eea475ef3ad4160498da148620d7"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261111T063302-b70042ac/figures/7fb97dd34ef4213d.png",
+    "caption": "满KV表5：按context选择并发，先warm prefix再decode；DeepSeek10K/64请求的MLI单独为-2.2%。",
+    "figure": "表5（PDF第13页裁切）",
+    "source_url": "https://arxiv.org/pdf/2611.03768v1",
+    "vault_path": "assets/images/01ebc9be23844614/7ae5a9f14cca0957369c.png",
+    "sha256": "7ae5a9f14cca0957369cd75350f928bfb43d889c00839a60ffacd753c0c85ffd"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261123T063255-49a7646a/evidence/5f62ce8a31913599/int8-tail-memory-and-reference.png",
+    "caption": "作者GB10原图：尾宽memcheck与量化reference误差是两项指标，使用私有构建；没有INT8速度主张。",
+    "figure": "INT8 tail memory and reference errors",
+    "source_url": "https://github.com/fusheng-ji/FastVideo/blob/66017b421fb51bd9d1541e10e56516a2a184b386/gb10-int8-vsa64/2026-10-09/figures/int8-tail-memory-and-reference.png",
+    "vault_path": "assets/images/5f62ce8a31913599/6a638768235ad09a544d.png",
+    "sha256": "6a638768235ad09a544ded30259ffcc3a9c4a8a8664919528c42af53f5d89427"
+  }
+]

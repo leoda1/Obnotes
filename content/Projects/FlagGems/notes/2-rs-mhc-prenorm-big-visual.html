@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>跟着一个 Chunk 走完 RS → mHC → Prenorm → AG</title>
+<style>
+  :root {
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --rs: #2563eb;
+    --rs-bg: #eff6ff;
+    --mhc: #059669;
+    --mhc-bg: #ecfdf5;
+    --gemm: #d97706;
+    --gemm-bg: #fffbeb;
+    --ag: #7c3aed;
+    --ag-bg: #f5f3ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 44px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .sub code { font-family: var(--mono); background: #eef1f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--ink); }
+
+  /* Top control bar */
+  .bar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .left-ctrls, .right-ctrls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button, select {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { background: #f3f4f6; }
+  button.primary {
+    background: #111827;
+    border-color: #111827;
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary:hover { background: #1f2937; }
+  label.lbl { font-size: 12.5px; color: var(--muted); }
+
+  /* Progress rail: 4 phase groups, 19 compact dots/pills */
+  .rail {
+    display: grid;
+    grid-template-columns: 7fr 5fr 7fr;
+    gap: 8px;
+  }
+  .rail-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rail-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    justify-content: space-between;
+  }
+  .rail-btns {
+    display: grid;
+    gap: 3px;
+  }
+  .sbtn {
+    padding: 5px 0;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #f9fafb;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .sbtn:hover { background: #f3f4f6; color: var(--ink); }
+  .sbtn.done-rs   { background: var(--rs-bg);   color: var(--rs);   border-color: #bfdbfe; }
+  .sbtn.done-own  { background: var(--mhc-bg);  color: var(--mhc);  border-color: #a7f3d0; }
+  .sbtn.done-gemm { background: var(--gemm-bg); color: var(--gemm); border-color: #fde68a; }
+  .sbtn.done-ag   { background: var(--ag-bg);   color: var(--ag);   border-color: #ddd6fe; }
+  .sbtn.active {
+    background: #111827 !important;
+    color: #fff !important;
+    border-color: #111827 !important;
+    transform: translateY(-1px);
+  }
+
+  /* Story caption */
+  .story {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .story-main { flex: 1 1 520px; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .b-rs   { background: var(--rs-bg);   color: var(--rs); }
+  .b-own  { background: var(--mhc-bg);  color: var(--mhc); }
+  .b-gemm { background: var(--gemm-bg); color: var(--gemm); }
+  .b-ag   { background: var(--ag-bg);   color: var(--ag); }
+  .story-title {
+    font-size: 16px;
+    font-weight: 700;
+    display: inline;
+    vertical-align: middle;
+  }
+  .story-text {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: #374151;
+  }
+  .story-text b { color: var(--ink); }
+  .story-code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    white-space: pre;
+    line-height: 1.5;
+  }
+  .story-code .hl { color: #93c5fd; font-weight: 700; }
+  .story-code .cm { color: #94a3b8; }
+
+  /* Main stage card */
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    margin-bottom: 14px;
+  }
+  .stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stage-head h2 { margin: 0; font-size: 15px; }
+  .stage-head .hint { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+  /* SVG stage */
+  svg.stage-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Bottom detail card: ONE focused zoom depending on phase */
+  .detail {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .rail { grid-template-columns: 1fr; }
+  }
+  .detail h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .detail h3 span { font-size: 12px; font-weight: 400; color: var(--muted); font-family: var(--mono); }
+
+  /* Tile block grid inside Chunk 0 (8 GM tiles = 1024 rows) */
+  .gm-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gm-box {
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 7px;
+    background: #fafbfd;
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  .gm-box.hi {
+    border-color: #111827;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.08);
+  }
+  .gm-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .gm-rows {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .bm-sq {
+    height: 14px;
+    border-radius: 3px;
+    background: #e5e7eb;
+    font-size: 8.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4b5563;
+  }
+  .bm-sq.mine {
+    background: #111827;
+    color: #fff;
+    font-weight: 700;
+  }
+  .bm-sq.grp {
+    background: #fde68a;
+    color: #92400e;
+  }
+
+  /* Simple 16x16 split-K visual */
+  .sk-wrap {
+    display: grid;
+    grid-template-columns: 44px repeat(16, minmax(0, 1fr));
+    gap: 2px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 9px;
+  }
+  .sk-h { text-align: center; color: var(--muted); padding-bottom: 2px; }
+  .sk-r { text-align: right; padding-right: 4px; color: var(--muted); }
+  .sk-c { height: 11px; border-radius: 2px; background: #e5e7eb; }
+
+  .note {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #4b5563;
+    background: #f9fafb;
+    border-left: 3px solid #111827;
+    padding: 8px 11px;
+    border-radius: 0 8px 8px 0;
+  }
+  .note code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: #e5e7eb;
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  .kv-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .kv {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #1f2937;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>跟着 1 个 Chunk，看懂 8 卡 Ring 怎么跑完 RS → mHC → Prenorm → AG</h1>
+      <div class="sub">
+        只追 <b>1 个 Chunk（1024 行 × 4096 列）</b>在 8 张卡上的旅程 · 源码 <code>fused_rs_mhc_prenorm_big_ag.py</code>（T=8192, H=4096, BM=8, SPLITS=16, Grid=64）
+      </div>
+    </div>
+  </header>
+
+  <!-- Controls -->
+  <section class="bar">
+    <div class="bar-row">
+      <div class="left-ctrls">
+        <button id="btnPrev">◀ 上一步</button>
+        <button id="btnPlay" class="primary">▶ 播放动画</button>
+        <button id="btnNext">下一步 ▶</button>
+      </div>
+      <div class="right-ctrls">
+        <label class="lbl" for="selChunk">追踪哪个 Chunk：</label>
+        <select id="selChunk"></select>
+        <label class="lbl" for="selRing">走哪条 Ring：</label>
+        <select id="selRing"></select>
+        <label class="lbl" for="selPid">高亮 SM Block：</label>
+        <select id="selPid"></select>
+      </div>
+    </div>
+
+    <!-- Clean 3-part progress rail -->
+    <div class="rail">
+      <div class="rail-group">
+        <div class="rail-title" style="color:var(--rs)">
+          <span>① Reduce-Scatter（7 跳累加到 owner）</span>
+          <span>L216–238</span>
+        </div>
+        <div class="rail-btns" id="railRS" style="grid-template-columns:repeat(7,1fr)"></div>
+      </div>
+      <div class="rail-group">
+        <div class="rail-title" style="color:var(--mhc)">
+          <span>② Owner 卡内计算（mHC + Split-K）</span>
+          <span>L241–344</span>
+        </div>
+        <div class="rail-btns" id="railOWN" style="grid-template-columns:repeat(5,1fr)"></div>
+      </div>
+      <div class="rail-group">
+        <div class="rail-title" style="color:var(--ag)">
+          <span>③ All-Gather（7 跳广播 y 给全员）</span>
+          <span>L347–374</span>
+        </div>
+        <div class="rail-btns" id="railAG" style="grid-template-columns:repeat(7,1fr)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story caption for current step -->
+  <section class="story" id="story"></section>
+
+  <!-- MAIN STAGE: The 8 GPUs unfolded along the Ring, tracking ONLY the selected Chunk -->
+  <section class="stage">
+    <div class="stage-head">
+      <h2 id="stageTitle"></h2>
+      <span class="hint" id="stageHint"></span>
+    </div>
+    <svg class="stage-svg" id="stageSvg" viewBox="0 0 1060 320"></svg>
+  </section>
+
+  <!-- FOCUSED DETAIL: Inside this Chunk (1024 x 4096), how the 64 SM blocks chop tiles -->
+  <section class="detail" id="detailBox"></section>
+</div>
+
+<script>
+const WORLD = 8;
+const CHUNK = 1024;
+const BM = 8;
+const SPLITS = 16;
+const GM = 128; // BM * SPLITS
+const GRID = 64;
+
+// Same real 810E rings from fused_rs_mhc_prenorm_big_ag.py L382-389
+const RINGS = [
+  { id: 0, name: "F+ 快环 (106 GB/s)", order: [0, 1, 2, 6, 5, 4, 7, 3] },
+  { id: 1, name: "F- 快环 (106 GB/s)", order: [0, 3, 7, 4, 5, 6, 2, 1] },
+  { id: 2, name: "S+ 慢环 ( 53 GB/s)", order: [0, 2, 3, 1, 5, 7, 6, 4] },
+  { id: 5, name: "S- 慢环 ( 53 GB/s)", order: [0, 4, 6, 7, 5, 1, 3, 2] },
+  { id: 9, name: "逻辑顺序环 (方便心算)", order: [0, 1, 2, 3, 4, 5, 6, 7] },
+];
+
+const STEPS = [
+  // RS 0..6
+  { id: 0,  phase: "rs",   s: 0, lbl: "RS0" },
+  { id: 1,  phase: "rs",   s: 1, lbl: "RS1" },
+  { id: 2,  phase: "rs",   s: 2, lbl: "RS2" },
+  { id: 3,  phase: "rs",   s: 3, lbl: "RS3" },
+  { id: 4,  phase: "rs",   s: 4, lbl: "RS4" },
+  { id: 5,  phase: "rs",   s: 5, lbl: "RS5" },
+  { id: 6,  phase: "rs",   s: 6, lbl: "RS6" },
+  // Owner 5 sub-steps
+  { id: 7,  phase: "own",  sub: "A",  lbl: "post" },
+  { id: 8,  phase: "gemm", sub: "G1", lbl: "SplitK" },
+  { id: 9,  phase: "gemm", sub: "G2", lbl: "归约" },
+  { id: 10, phase: "own",  sub: "B",  lbl: "Sink" },
+  { id: 11, phase: "own",  sub: "C",  lbl: "y→AG0" },
+  // AG 1..7
+  { id: 12, phase: "ag",   t: 1, lbl: "AG1" },
+  { id: 13, phase: "ag",   t: 2, lbl: "AG2" },
+  { id: 14, phase: "ag",   t: 3, lbl: "AG3" },
+  { id: 15, phase: "ag",   t: 4, lbl: "AG4" },
+  { id: 16, phase: "ag",   t: 5, lbl: "AG5" },
+  { id: 17, phase: "ag",   t: 6, lbl: "AG6" },
+  { id: 18, phase: "ag",   t: 7, lbl: "AG7" },
+];
+
+let st = {
+  step: 0,
+  chunk: 0,      // owner rank k
+  ringListIdx: 4, // default to 0->1->2->3->4->5->6->7 so first impression is effortless!
+  pid: 3,        // default pid=3 (Group 0, split=3, matches code-review doc's split=3 example!)
+  playing: false,
+  timer: null,
+};
+
+function getOrder() { return RINGS[st.ringListIdx].order; }
+
+// Unfold the ring into a 8-node linear chain for Chunk k:
+// RS starts at ring[(pos(k)+1)%8] and walks 7 hops to end at owner k (index 7 in the unfolded chain).
+// Wait — let's put owner k at the RIGHT end during RS? Even clearer:
+// Put the 8 GPUs in a FIXED order along the ring starting from owner k's successor, ending at owner k:
+// chain[0] = first sender (pos(k)+1), chain[1] = pos(k)+2, ..., chain[6] = pred(k), chain[7] = owner k!
+// Look how clean that is:
+//   RS: packet walks LEFT → RIGHT from chain[0] → chain[1] → ... → chain[7] (owner k)!
+//   Owner: happens right inside chain[7] (owner k) — zero movement!
+//   AG: owner k (chain[7]) sends wrap-around to chain[0], then walks LEFT → RIGHT chain[0] → chain[1] → ... → chain[6]!
+// Every single GPU stays at the EXACT SAME X position across all 19 steps!
+function getChain() {
+  const order = getOrder();
+  const pk = order.indexOf(st.chunk);
+  const chain = [];
+  for (let i = 1; i <= WORLD; i++) {
+    chain.push(order[(pk + i) % WORLD]);
+  }
+  return chain; // chain[0..6] = 7 other ranks in ring hop order, chain[7] = owner k
+}
+
+function initUI() {
+  const selChunk = document.getElementById("selChunk");
+  for (let k = 0; k < WORLD; k++) {
+    const o = document.createElement("option");
+    o.value = k;
+    o.textContent = `Chunk ${k}（行 ${k*CHUNK}..${(k+1)*CHUNK-1}, Owner=GPU${k}）`;
+    selChunk.appendChild(o);
+  }
+  selChunk.value = st.chunk;
+  selChunk.addEventListener("change", () => { st.chunk = +selChunk.value; render(); });
+
+  const selRing = document.getElementById("selRing");
+  RINGS.forEach((r, idx) => {
+    const o = document.createElement("option");
+    o.value = idx;
+    o.textContent = `${r.name}: ${r.order.join("→")}`;
+    selRing.appendChild(o);
+  });
+  selRing.value = st.ringListIdx;
+  selRing.addEventListener("change", () => { st.ringListIdx = +selRing.value; render(); });
+
+  const selPid = document.getElementById("selPid");
+  for (let p = 0; p < GRID; p++) {
+    const o = document.createElement("option");
+    o.value = p;
+    o.textContent = `pid=${p} (Group ${Math.floor(p/16)}, split=${p%16})`;
+    selPid.appendChild(o);
+  }
+  selPid.value = st.pid;
+  selPid.addEventListener("change", () => { st.pid = +selPid.value; render(); });
+
+  document.getElementById("btnPrev").onclick = () => { stop(); st.step = Math.max(0, st.step - 1); render(); };
+  document.getElementById("btnNext").onclick = () => { stop(); st.step = Math.min(STEPS.length - 1, st.step + 1); render(); };
+  document.getElementById("btnPlay").onclick = togglePlay;
+
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight") { stop(); st.step = Math.min(STEPS.length - 1, st.step + 1); render(); }
+    if (e.key === "ArrowLeft")  { stop(); st.step = Math.max(0, st.step - 1); render(); }
+    if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  });
+}
+
+function togglePlay() {
+  if (st.playing) { stop(); return; }
+  st.playing = true;
+  document.getElementById("btnPlay").textContent = "⏸ 暂停";
+  st.timer = setInterval(() => {
+    st.step = (st.step + 1) % STEPS.length;
+    render();
+  }, 1500);
+}
+function stop() {
+  st.playing = false;
+  if (st.timer) clearInterval(st.timer);
+  st.timer = null;
+  document.getElementById("btnPlay").textContent = "▶ 播放动画";
+}
+
+function renderRail() {
+  const rsEl = document.getElementById("railRS");
+  const ownEl = document.getElementById("railOWN");
+  const agEl = document.getElementById("railAG");
+  rsEl.innerHTML = ownEl.innerHTML = agEl.innerHTML = "";
+
+  STEPS.forEach(s => {
+    const b = document.createElement("button");
+    let cls = "sbtn";
+    if (s.id === st.step) cls += " active";
+    else if (s.id < st.step) {
+      cls += s.phase === "rs" ? " done-rs" : (s.phase === "gemm" ? " done-gemm" : (s.phase === "own" ? " done-own" : " done-ag"));
+    }
+    b.className = cls;
+    b.textContent = s.lbl;
+    b.onclick = () => { stop(); st.step = s.id; render(); };
+    if (s.phase === "rs") rsEl.appendChild(b);
+    else if (s.phase === "ag") agEl.appendChild(b);
+    else ownEl.appendChild(b);
+  });
+}
+
+function renderStory(step, chain) {
+  const k = st.chunk;
+  const pid = st.pid;
+  const grp = Math.floor(pid / 16);
+  const spl = pid % 16;
+  const rStart = grp * GM + spl * BM;
+  const rowRange = `${k * CHUNK}..${(k + 1) * CHUNK - 1}`;
+
+  let badgeCls = "b-rs", badgeTxt = "", title = "", text = "", code = "";
+
+  if (step.phase === "rs") {
+    const s = step.s;
+    const from = chain[s];
+    const to = chain[s + 1];
+    badgeCls = "b-rs";
+    badgeTxt = `RS 第 ${s} 跳 / 共 7 跳`;
+    if (s === 0) {
+      title = `GPU${from} 把自己对 Chunk ${k} 的部分和送上环`;
+      text = `因为 <b>GPU${from}</b> 在环上紧跟在 owner（GPU${k}）后面，第一跳由它出发，把本卡 <code>x[${rowRange}]</code> 切成 128 个 <code>BM=8</code> 行块，由 64 个 SM block 并行用 <code>_rbulk_st</code> 写进 <b>GPU${to} 的 slot[0]</b>。`;
+      code = `GPU${from}: 读本卡 x[Chunk ${k}]\n  ──(_rbulk_st)──▶ GPU${to}.slot[0]\n  ──(_signal)────▶ GPU${to}.flag[pid] = f+1`;
+    } else {
+      title = `GPU${from} 累加本卡贡献，继续传给 GPU${to}${s === 6 ? "（到达 Owner!）" : ""}`;
+      text = `<b>GPU${from}</b> 等到 <code>flag ≥ f+${s}</code>，从自己 <code>slot[${s-1}]</code> 读出前 ${s} 张卡的和，<b>加上本卡的 x</b>（逐跳 BF16 舍入），写进 <b>GPU${to} 的 slot[${s}]</b>。此时已汇集 <b>${s+1}/8</b> 张卡。`;
+      code = `GPU${from}: wait(f+${s})\n  acc = slot[${s-1}] + x_GPU${from}  <span class="cm"># ${s+1}/8 卡之和</span>\n  ──(_rbulk_st)──▶ GPU${to}.slot[${s}]\n  ──(_signal)────▶ GPU${to}.flag[pid] = f+${s+1}`;
+    }
+  } else if (step.phase === "own" || step.phase === "gemm") {
+    const owner = chain[7]; // == k
+    const nxt = chain[0];
+    if (step.sub === "A") {
+      badgeCls = "b-own"; badgeTxt = "Owner 阶段 A · mhc_post";
+      title = `只在 GPU${owner} 卡内：加最后一份 x 得 d，原地更新 4 路残差 R'`;
+      text = `<b>GPU${owner}</b> 收到其余 7 卡的和（在 <code>slot[6]</code>），加上自己的 <code>x</code> 得到完整 <code>d</code>，再用旧 <code>post/comb</code> 更新本卡独管的 4 路残差 <code>R'[1024, 4, 4096]</code>。<b>64 个 SM block 按行切分</b>（<code>pid=${pid}</code> 算行 ${rStart}..${rStart+7}），完成后组内 16 个 block 用 <code>post_ready</code> 同步。`;
+      code = `d = bf16(slot[6] + x_GPU${owner})  <span class="cm"># 8/8 加齐!</span>\nR'[j] = bf16(post_old[j]*d + Σ comb_old[i,j]*R[i])\n<span class="hl">_group_ready(post_ready)</span>  <span class="cm"># 等同组 16 block 写完 128 行</span>`;
+    } else if (step.sub === "G1") {
+      badgeCls = "b-gemm"; badgeTxt = "Owner 阶段 G1 · Prenorm Split-K GEMM";
+      title = `角色切换！同组 16 个 SM block 一起算 128 行，每人切 1/16 的 K 维`;
+      text = `要把 <code>R'[128, 16384] @ fn^T[16384, 32]</code> 做大 tile TF32 矩阵乘。同组 16 个 block <b>都读全部 128 行</b>，但把 K=16384 切成 16 段：<code>pid=${pid}</code>（split=${spl}）只算 <b>K=${spl*1024}..${(spl+1)*1024-1}</b>，产出部分点积 <code>[128, 24]</code> + 部分平方和 <code>[128, 1]</code>，写入 <code>partial</code> 后等 <code>mix_ready</code>。`;
+      code = `grows = 128 行,  K段 = [${spl*1024}..${(spl+1)*1024-1}]\npart_mix += tl.dot(R'[128,64], fn[64,32], "tf32")\npart_sq  += sum(R'^2)\nstore(partial[split=${spl}]); <span class="hl">_group_ready(mix_ready)</span>`;
+    } else if (step.sub === "G2") {
+      badgeCls = "b-gemm"; badgeTxt = "Owner 阶段 G2 · 归约 25 个 FP32";
+      title = `角色切回！每个 SM block 回到自己的 8 行，把 16 份 K 分片加齐`;
+      text = `<code>pid=${pid}</code> 回到自己负责的 <b>8 行（${rStart}..${rStart+7}）</b>，把同组 16 个 split 写进 <code>partial</code> 的部分和全部累加起来，得到每行完整的 <b>24 个混合点积 + 1 个平方和</b>。`;
+      code = `rows = ${rStart}..${rStart+7}  <span class="cm"># 回到自己的 8 行</span>\nfor j in range(16):\n  acc += partial[j, rows, :24]\n  sq  += partial[j, rows, 24]`;
+    } else if (step.sub === "B") {
+      badgeCls = "b-own"; badgeTxt = "Owner 阶段 B · 第一次 RMS + Sinkhorn";
+      title = `算出新的 pre / post / comb 系数，新 post/comb 留在 GPU${owner}`;
+      text = `用 <code>sq/16384</code> 做第一次 RMS 缩放，经 20 轮 <b>Sinkhorn</b> 迭代算出新的 <code>comb[4,4]</code>，以及 <code>pre[4]</code>、<code>post[4]</code>。<b>新 <code>post/comb</code> 原地写回 GPU${owner}</b>（只给下一子层用，永远不跨卡传输）。`;
+      code = `m = acc * rsqrt(sq/16384 + eps) * scl + base\ncomb_new = _sinkhorn(m_comb, 20 轮)  <span class="cm"># 留在 GPU${owner}</span>\npost_new = sigmoid(m_post) * mult    <span class="cm"># 留在 GPU${owner}</span>\npre      = sigmoid(m_pre) + pre_eps  <span class="cm"># 下一步马上用</span>`;
+    } else {
+      badgeCls = "b-own"; badgeTxt = "Owner 阶段 C · mHC_pre + RMSNorm + AG 首跳";
+      title = `4 路合成一条 y，写本卡 out 并发出 AG 第 0 跳给 GPU${nxt}`;
+      text = `<code>pid=${pid}</code> 把 4 路新残差按 <code>pre</code> 加权合并成 <code>z[4096]</code>，做第二次 RMSNorm（÷4096）得到最终要给下一子层的 <b>y[4096]</b>。一边写进 GPU${owner} 自己的 <code>out[${rowRange}]</code>，一边发进 <b>GPU${nxt} 的 slot[7]</b>，吹响 All-Gather 号角。`;
+      code = `z = Σ pre[i] * R'[i];  y = RMSNorm(z) * w\nGPU${owner}.out[Chunk ${k}] ← y\n──(_rbulk_st)──▶ GPU${nxt}.slot[7]  <span class="cm"># AG 第 0 跳</span>\n──(_signal)────▶ GPU${nxt}.flag[pid] = f+8`;
+    }
+  } else {
+    const t = step.t;
+    const cur = chain[t - 1];
+    const nxt = chain[t];
+    const isLast = (t === 7);
+    badgeCls = "b-ag";
+    badgeTxt = `AG 第 ${t} 跳 / 共 7 跳`;
+    title = isLast
+      ? `GPU${cur} 收下最后一份 y，8 张卡全部拿齐 Chunk ${k}！`
+      : `GPU${cur} 收下 y 写进本卡 out，原样接力转发给 GPU${nxt}`;
+    text = isLast
+      ? `<b>GPU${cur}</b> 从自己 <code>slot[13]</code> 读出 <code>y</code>，直接写入本卡 <code>out[${rowRange}]</code>。因为它是最后一站，不再转发。到此 8 张卡都拿齐了 Chunk ${k} 的 <code>y</code>（同时其余 7 个 Chunk 也同步走完了各自的整圈）。`
+      : `<b>GPU${cur}</b> 等到 <code>flag ≥ f+${7+t}</code>，从本卡 <code>slot[${6+t}]</code> 读出已经算好的 <code>y</code>（<b>不再做任何加法</b>）：一份落盘到自己 <code>out[${rowRange}]</code>，一份原样写给 <b>GPU${nxt} 的 slot[${7+t}]</b>。`;
+    code = isLast
+      ? `GPU${cur}: wait(f+14)\n  y = slot[13]\n  GPU${cur}.out[Chunk ${k}] ← y  <span class="cm"># 8/8 全员集齐!</span>`
+      : `GPU${cur}: wait(f+${7+t})\n  y = slot[${6+t}]  <span class="cm"># 只搬运，不相加</span>\n  GPU${cur}.out[Chunk ${k}] ← y\n  ──(_rbulk_st)──▶ GPU${nxt}.slot[${7+t}]`;
+  }
+
+  document.getElementById("story").innerHTML = `
+    <div class="story-main">
+      <span class="badge ${badgeCls}">${badgeTxt}</span>
+      <div class="story-title">${title}</div>
+      <p class="story-text">${text}</p>
+    </div>
+    <div class="story-code">${code}</div>
+  `;
+}
+
+// MAIN STAGE: 8 GPU cards laid out left-to-right along the ring chain ending at Owner
+function renderStage(step, chain) {
+  const k = st.chunk;
+  const owner = chain[7];
+  const svg = document.getElementById("stageSvg");
+
+  document.getElementById("stageTitle").textContent =
+    `Chunk ${k}（行 ${k*CHUNK}..${(k+1)*CHUNK-1}，1024×4096）在 8 张卡上的接力路线`;
+  document.getElementById("stageHint").textContent =
+    `按 Ring 顺序展开：${chain.map(r => "GPU" + r).join(" → ")} (Owner) ↩ GPU${chain[0]}`;
+
+  const W = 1060, H = 320;
+  const boxW = 108, boxH = 152, gap = 22;
+  const startX = 24;
+  const boxY = 82;
+
+  let html = `
+    <defs>
+      <marker id="arr-rs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+      </marker>
+      <marker id="arr-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+      </marker>
+      <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1"/>
+      </marker>
+    </defs>
+  `;
+
+  // Background guide arrows between adjacent GPUs (left -> right)
+  for (let i = 0; i < 7; i++) {
+    const x1 = startX + i * (boxW + gap) + boxW;
+    const x2 = startX + (i + 1) * (boxW + gap);
+    const y = boxY + boxH / 2;
+    html += `<line x1="${x1 + 2}" y1="${y}" x2="${x2 - 4}" y2="${y}" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arr-dim)" />`;
+  }
+  // Wrap-around dashed return arc from GPU[7] (owner) back to GPU[0] along the top
+  const xLast = startX + 7 * (boxW + gap) + boxW / 2;
+  const xFirst = startX + boxW / 2;
+  const wrapActive = (step.phase === "own" && step.sub === "C");
+  html += `
+    <path d="M ${xLast} ${boxY - 4} C ${xLast} 22, ${xFirst} 22, ${xFirst} ${boxY - 8}"
+          fill="none"
+          stroke="${wrapActive ? '#7c3aed' : '#e2e8f0'}"
+          stroke-width="${wrapActive ? 3.5 : 1.8}"
+          stroke-dasharray="${wrapActive ? '' : '6 5'}"
+          marker-end="${wrapActive ? 'url(#arr-ag)' : 'url(#arr-dim)'}" />
+  `;
+  if (wrapActive) {
+    html += `
+      <rect x="${(xFirst + xLast)/2 - 92}" y="12" width="184" height="24" rx="12" fill="#7c3aed"/>
+      <text x="${(xFirst + xLast)/2}" y="28" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="ui-monospace,monospace">AG 第 0 跳：y → slot[7]</text>
+    `;
+  } else {
+    html += `
+      <text x="${(xFirst + xLast)/2}" y="28" text-anchor="middle" font-size="11" fill="#9ca3af" font-family="ui-monospace,monospace">环首尾相连（Owner 算完 y 后从这里发出 AG 第 0 跳）</text>
+    `;
+  }
+
+  // Draw the 8 GPU cards
+  chain.forEach((gpu, i) => {
+    const x = startX + i * (boxW + gap);
+    const isOwner = (i === 7);
+
+    // Determine visual state of this GPU in current step
+    let border = "#d1d5db", bg = "#ffffff", bw = 1.6;
+    let roleTag = isOwner ? "OWNER" : `第 ${i + 1} 站`;
+    let roleBg = isOwner ? "#111827" : "#f3f4f6";
+    let roleFg = isOwner ? "#ffffff" : "#4b5563";
+
+    // Fraction of work shown as miniature chunk square inside the GPU
+    // RS: each GPU starts with its own 1/8 partial x. As packet passes it, it gets summed into the moving packet.
+    // Owner: GPU[7] holds 8/8 sum -> R' -> y, and keeps R', post, comb.
+    // AG: GPU[7] has y in out; then chain[0]..chain[t-1] have y in out.
+    let statusLine1 = "", statusLine2 = "";
+    let fillColor = "#e5e7eb", fillRatio = 0; // 0..1 visual bar inside GPU
+    let badgeText = "";
+
+    if (step.phase === "rs") {
+      const s = step.s;
+      if (i < s) {
+        statusLine1 = "已贡献 x";
+        statusLine2 = "等待 AG";
+        fillColor = "#dbeafe"; fillRatio = 0.25;
+      } else if (i === s) {
+        border = "#2563eb"; bw = 2.8; bg = "#eff6ff";
+        statusLine1 = s === 0 ? "发出本卡 x" : `slot[${s-1}] + x`;
+        statusLine2 = `→ 写 slot[${s}]`;
+        fillColor = "#2563eb"; fillRatio = (s + 1) / 8;
+        badgeText = `${s + 1}/8`;
+      } else if (i === s + 1) {
+        border = "#2563eb"; bw = 2.4; bg = "#ffffff";
+        statusLine1 = `收到 ${s+1}/8 和`;
+        statusLine2 = `存入 slot[${s}]`;
+        fillColor = "#93c5fd"; fillRatio = (s + 1) / 8;
+        badgeText = `slot[${s}]`;
+      } else {
+        statusLine1 = "持有本卡 x";
+        statusLine2 = isOwner ? "等待 7 卡和" : "等待前驱";
+        fillColor = "#e5e7eb"; fillRatio = 0.125;
+      }
+    } else if (step.phase === "own" || step.phase === "gemm") {
+      if (isOwner) {
+        const isGemm = (step.phase === "gemm");
+        border = isGemm ? "#d97706" : "#059669";
+        bg = isGemm ? "#fffbeb" : "#ecfdf5";
+        bw = 3;
+        fillColor = isGemm ? "#f59e0b" : "#059669";
+        fillRatio = 1;
+        const map = {
+          A:  ["8/8 加齐得 d", "原地算 4路 R'"],
+          G1: ["Split-K GEMM", "16段×128行"],
+          G2: ["归约 16 份", "得 mix+sq"],
+          B:  ["20轮 Sinkhorn", "留新post/comb"],
+          C:  ["4路合一得 y", "写out+发AG0"],
+        };
+        [statusLine1, statusLine2] = map[step.sub];
+        badgeText = step.sub;
+      } else if (step.sub === "C" && i === 0) {
+        border = "#7c3aed"; bw = 2.4; bg = "#f5f3ff";
+        statusLine1 = "收到完整 y";
+        statusLine2 = "存入 slot[7]";
+        fillColor = "#c4b5fd"; fillRatio = 1;
+        badgeText = "slot[7]";
+      } else {
+        statusLine1 = "正在算自己";
+        statusLine2 = `的 Chunk ${gpu}`;
+        fillColor = "#f3f4f6"; fillRatio = 0.2;
+      }
+    } else {
+      // AG t = 1..7
+      const t = step.t;
+      if (isOwner) {
+        border = "#7c3aed"; bg = "#f5f3ff"; bw = 1.8;
+        statusLine1 = "out 已有 y";
+        statusLine2 = "保留 R'/post";
+        fillColor = "#7c3aed"; fillRatio = 1;
+        badgeText = "out ✓";
+      } else if (i < t - 1) {
+        border = "#a78bfa"; bg = "#faf5ff"; bw = 1.8;
+        statusLine1 = "out 已有 y";
+        statusLine2 = "已转发完毕";
+        fillColor = "#8b5cf6"; fillRatio = 1;
+        badgeText = "out ✓";
+      } else if (i === t - 1) {
+        border = "#7c3aed"; bg = "#f5f3ff"; bw = 3;
+        statusLine1 = `读 slot[${6+t}]`;
+        statusLine2 = t === 7 ? "写 out (完成!)" : `写out+转s[${7+t}]`;
+        fillColor = "#7c3aed"; fillRatio = 1;
+        badgeText = "out ✓";
+      } else if (i === t && t < 7) {
+        border = "#7c3aed"; bg = "#ffffff"; bw = 2.2;
+        statusLine1 = "收到完整 y";
+        statusLine2 = `存入 slot[${7+t}]`;
+        fillColor = "#ddd6fe"; fillRatio = 1;
+        badgeText = `s[${7+t}]`;
+      } else {
+        statusLine1 = "等待 AG";
+        statusLine2 = "尚无 y";
+        fillColor = "#e5e7eb"; fillRatio = 0.08;
+      }
+    }
+
+    html += `
+      <g>
+        <rect x="${x}" y="${boxY}" width="${boxW}" height="${boxH}" rx="12" fill="${bg}" stroke="${border}" stroke-width="${bw}" />
+        <!-- Header pill -->
+        <rect x="${x + 10}" y="${boxY + 10}" width="${boxW - 20}" height="20" rx="6" fill="${roleBg}" />
+        <text x="${x + boxW/2}" y="${boxY + 24}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="${roleFg}">${roleTag}</text>
+
+        <!-- GPU name -->
+        <text x="${x + boxW/2}" y="${boxY + 52}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="17" font-weight="800" fill="#111827">GPU ${gpu}</text>
+
+        <!-- Miniature Chunk [1024 x 4096] square with progress fill -->
+        <rect x="${x + 14}" y="${boxY + 64}" width="${boxW - 28}" height="38" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1" />
+        <rect x="${x + 14}" y="${boxY + 64}" width="${((boxW - 28) * fillRatio).toFixed(1)}" height="38" rx="6" fill="${fillColor}" />
+        <text x="${x + boxW/2}" y="${boxY + 87}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800" fill="${fillRatio > 0.55 ? '#ffffff' : '#374151'}">${badgeText || 'x['+gpu+']'}</text>
+
+        <!-- Two short status lines -->
+        <text x="${x + boxW/2}" y="${boxY + 122}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2937">${statusLine1}</text>
+        <text x="${x + boxW/2}" y="${boxY + 139}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" fill="#6b7280">${statusLine2}</text>
+      </g>
+    `;
+  });
+
+  // Active hop arrow highlight between adjacent cards
+  if (step.phase === "rs") {
+    const s = step.s;
+    const x1 = startX + s * (boxW + gap) + boxW;
+    const x2 = startX + (s + 1) * (boxW + gap);
+    const y = boxY + boxH / 2;
+    html += `
+      <line x1="${x1 + 1}" y1="${y}" x2="${x2 - 5}" y2="${y}" stroke="#2563eb" stroke-width="4" marker-end="url(#arr-rs)" />
+      <rect x="${(x1+x2)/2 - 36}" y="${boxY + boxH + 14}" width="72" height="24" rx="12" fill="#2563eb" />
+      <text x="${(x1+x2)/2}" y="${boxY + boxH + 30}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#fff">RS 跳 ${s}</text>
+    `;
+  } else if (step.phase === "ag" && step.t < 7) {
+    const i = step.t - 1;
+    const x1 = startX + i * (boxW + gap) + boxW;
+    const x2 = startX + (i + 1) * (boxW + gap);
+    const y = boxY + boxH / 2;
+    html += `
+      <line x1="${x1 + 1}" y1="${y}" x2="${x2 - 5}" y2="${y}" stroke="#7c3aed" stroke-width="4" marker-end="url(#arr-ag)" />
+      <rect x="${(x1+x2)/2 - 36}" y="${boxY + boxH + 14}" width="72" height="24" rx="12" fill="#7c3aed" />
+      <text x="${(x1+x2)/2}" y="${boxY + boxH + 30}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#fff">AG 跳 ${step.t}</text>
+    `;
+  } else if (step.phase === "own" || step.phase === "gemm") {
+    const xOwn = startX + 7 * (boxW + gap) + boxW / 2;
+    const col = step.phase === "gemm" ? "#d97706" : "#059669";
+    html += `
+      <rect x="${xOwn - 52}" y="${boxY + boxH + 14}" width="104" height="24" rx="12" fill="${col}" />
+      <text x="${xOwn}" y="${boxY + boxH + 30}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#fff">GPU${owner} 卡内算</text>
+    `;
+  } else if (step.phase === "ag" && step.t === 7) {
+    const xEnd = startX + 6 * (boxW + gap) + boxW / 2;
+    html += `
+      <rect x="${xEnd - 54}" y="${boxY + boxH + 14}" width="108" height="24" rx="12" fill="#059669" />
+      <text x="${xEnd}" y="${boxY + boxH + 30}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#fff">全员集齐 ✓</text>
+    `;
+  }
+
+  // Bottom summary bar inside SVG: remind user what stays vs what moves
+  html += `
+    <rect x="24" y="280" width="1012" height="28" rx="8" fill="#f8fafc" stroke="#e5e7eb" />
+    <text x="530" y="298" text-anchor="middle" font-size="12" fill="#4b5563">
+      提示：同一时刻，其余 7 个 Chunk 也在做完全相同的接力（各自终点分别是它们的 Owner GPU），8 条链路全部跑满！
+    </text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+// BOTTOM FOCUSED ZOOM: Only shows what's happening INSIDE this single Chunk [1024 x 4096]
+function renderDetail(step) {
+  const k = st.chunk;
+  const pid = st.pid;
+  const grp = Math.floor(pid / 16);
+  const spl = pid % 16;
+  const isGemm = (step.phase === "gemm" && step.sub === "G1");
+  const isOwn  = (step.phase === "own" || step.phase === "gemm");
+
+  // Left: How this 1024-row Chunk is chopped into 8 GM-tiles (each 128 rows = 16 BM-tiles of 8 rows)
+  let gmHtml = `<div class="gm-list">`;
+  for (let tile = 0; tile < 8; tile++) {
+    const tileGroup = tile % 4; // Group 0..3 handles tiles (0,4), (1,5), (2,6), (3,7)
+    const isMyGroup = (tileGroup === grp);
+    gmHtml += `<div class="gm-box ${isMyGroup ? 'hi' : ''}">
+      <div class="gm-top">
+        <span>Tile ${tile}</span>
+        <span style="color:var(--muted)">行 ${tile*128}..${tile*128+127}</span>
+      </div>
+      <div class="gm-rows">`;
+    for (let s = 0; s < 16; s++) {
+      // Every BM-tile inside this GM-tile:
+      // In RS/AG: BM-tile index = tile * 16 + s. Its owner pid = (tile*16 + s) % 64 = (tile%4)*16 + s = tileGroup*16 + s!
+      // That's IDENTICAL to Owner's (group = tileGroup, split = s)!
+      const isMine = isMyGroup && (s === spl);
+      const cls = "bm-sq" + (isMine && !isGemm ? " mine" : (isMyGroup && isGemm ? " grp" : ""));
+      gmHtml += `<div class="${cls}" title="行 ${tile*128+s*8}..${tile*128+s*8+7} → 由 pid=${tileGroup*16+s} (Group ${tileGroup}, split ${s}) 负责">${s}</div>`;
+    }
+    gmHtml += `</div></div>`;
+  }
+  gmHtml += `</div>`;
+
+  // Right: Contextual single visual — either Bulk Row (for RS/AG) or Split-K Switch (for Owner)
+  let rightHtml = "";
+  if (!isOwn) {
+    rightHtml = `
+      <h3>
+        <span>单行搬运：1 个 SM Block 怎么搬 <code>BM=8</code> 行 × <code>H=4096</code></span>
+        <span>pid=${pid}</span>
+      </h3>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafbfd">
+        <div style="font-size:12.5px;margin-bottom:8px">
+          每次 RS/AG 跳里，<b>64 个 SM Block 并行干活</b>，每个 Block 负责 <b>2 个小方块</b>（共 16 行）：
+        </div>
+        <div class="kv-pills">
+          <span class="kv">块 1：局部行 ${grp*128 + spl*8}..${grp*128 + spl*8 + 7}</span>
+          <span class="kv">块 2：局部行 ${(grp+4)*128 + spl*8}..${(grp+4)*128 + spl*8 + 7}</span>
+          <span class="kv">每行 8192 B = 16 × 512B Bulk</span>
+        </div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px">
+          ${Array.from({length: 16}, (_, i) => `
+            <div style="background:${step.phase==='rs' ? '#dbeafe' : '#ede9fe'};color:#1e293b;border-radius:4px;padding:5px 2px;text-align:center;font-family:var(--mono);font-size:10px">
+              <b>512B</b><br/><span style="font-size:9px;color:#64748b">#${i}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="note">
+          <b>为什么完全不需要卡内重排？</b><br/>
+          看左图黑色小格：RS/AG 里 <code>pid=${pid}</code> 搬的正是 <b>Tile ${grp}</b> 和 <b>Tile ${grp+4}</b> 的第 <b>${spl}</b> 条（各 8 行）。进入 Owner 阶段时，<code>group=${grp}, split=${spl}</code> 拿到的还是这两条一模一样的行！
+        </div>
+      </div>
+    `;
+  } else {
+    // 16 rows (BM=8 each = 128 rows) x 16 K-slices (1024 each = 16384 = 4H)
+    let sk = `<div class="sk-wrap"><div class="sk-h">行\\K</div>`;
+    for (let c = 0; c < 16; c++) sk += `<div class="sk-h">${c}</div>`;
+    for (let r = 0; r < 16; r++) {
+      sk += `<div class="sk-r">s${r}</div>`;
+      for (let c = 0; c < 16; c++) {
+        let bg = "#e5e7eb";
+        if (step.sub === "G1") {
+          bg = (c === spl) ? "#d97706" : "#fef3c7";
+        } else if (step.sub === "G2") {
+          bg = (r === spl) ? "#d97706" : "#fef3c7";
+        } else if (step.sub === "A") {
+          bg = (r === spl) ? "#059669" : "#d1fae5";
+        } else if (step.sub === "B") {
+          bg = (r === spl) ? "#0d9488" : "#ccfbf1";
+        } else {
+          bg = (r === spl) ? "#7c3aed" : "#ede9fe";
+        }
+        sk += `<div class="sk-c" style="background:${bg}"></div>`;
+      }
+    }
+    sk += `</div>`;
+
+    rightHtml = `
+      <h3>
+        <span>Tile ${grp} 内 <code>[128 行 × 16384 列]</code> 的切分视角</span>
+        <span>${step.sub === "G1" ? "纵切 K（16 block 协同）" : "横切 M（每人 8 行）"}</span>
+      </h3>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafbfd">
+        ${sk}
+        <div class="note">
+          ${step.sub === "G1"
+            ? `<b>现在是竖条（Split-K）：</b><code>pid=${pid}</code>（split=${spl}）读取整组 <b>128 行</b>，只算第 <b>${spl}</b> 列段（K=${spl*1024}..${(spl+1)*1024-1}），做 TF32 MMA 写出 <code>partial</code>。`
+            : `<b>现在是横条（按行独立）：</b><code>pid=${pid}</code>（split=${spl}）只负责自己那 <b>8 行（s${spl}）</b>，但横跨全部 4 路残差（16384 列）。点时间轴的 <code>SplitK</code> 可看横竖切换。`}
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("detailBox").innerHTML = `
+    <div class="detail-grid">
+      <div>
+        <h3>
+          <span>Chunk ${k} 内部：1024 行怎么分给 64 个 SM Block</span>
+          <span>8 个大 Tile × 16 个 BM=8 行带</span>
+        </h3>
+        ${gmHtml}
+        <div class="note">
+          每个小方格 = <b>8 行 × 4096 列</b>（<code>BM=8</code>）。一共 128 个方格，64 个 SM Block 每人正好领 <b>2 个方格</b>（黑色高亮 = 当前 <code>pid=${pid}</code>；同一大框的 16 个 Block 构成一个 Split-K Group）。
+        </div>
+      </div>
+      <div>${rightHtml}</div>
+    </div>
+  `;
+}
+
+function render() {
+  const step = STEPS[st.step];
+  const chain = getChain();
+  renderRail();
+  renderStory(step, chain);
+  renderStage(step, chain);
+  renderDetail(step);
+}
+
+initUI();
+render();
+</script>
+</body>
+</html>

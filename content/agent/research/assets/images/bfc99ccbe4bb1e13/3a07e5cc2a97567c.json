@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261113T062622-d75d97ee/figures/2e7dd56d0c83c95a.png",
+    "caption": "作者图3：P向D的多GPU/NIC KV迁移。图片不替代计数与取消协议的正确性论证。",
+    "figure": "图3，PDF第5页",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/dea9b4b6f55ae611c54065d6fc750755-Paper-Conference.pdf",
+    "vault_path": "assets/images/bfc99ccbe4bb1e13/71983e82878d3fc8a43d.png",
+    "sha256": "71983e82878d3fc8a43d29ae90466688fe30997e61a95b9b05dd420113dc0742"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261113T062622-d75d97ee/figures/625a668c8232ec35.png",
+    "caption": "作者图6：GPU-CPU-NIC dispatch/combine协作，先通知host再做NVLink写入，buffer复用前完成与barrier均需满足。",
+    "figure": "图6，PDF第8页",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/dea9b4b6f55ae611c54065d6fc750755-Paper-Conference.pdf",
+    "vault_path": "assets/images/bfc99ccbe4bb1e13/cfbb54030125daca9ca5.png",
+    "sha256": "cfbb54030125daca9ca533fecb7c340f71b0ac77ce1bfd91434fa990faee5978"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261113T062622-d75d97ee/figures/02c7dde93c8aa717.png",
+    "caption": "作者表6：DeepSeek-V3 MTP、EP=DP=64的decode speed；CX7 batch32略低于DeepEP，不是所有batch都提升。",
+    "figure": "表6，PDF第10页",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/dea9b4b6f55ae611c54065d6fc750755-Paper-Conference.pdf",
+    "vault_path": "assets/images/bfc99ccbe4bb1e13/b43b079075bf61f41410.png",
+    "sha256": "b43b079075bf61f414106a5fee8027d92fd8c10ee283d03fff339b3c6b42a71d"
+  }
+]

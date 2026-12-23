@@ -1,0 +1,10 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261113T062622-d75d97ee/evidence/1036d11375e20315/masked-groups.png",
+    "caption": "作者GB10原图：32×32 tile、有效区29×23；6组无效scale与two-level下604/667受污染有效值被修正。仅helper实验。",
+    "figure": "NVFP4 masked padding before/after",
+    "source_url": "https://github.com/fusheng-ji/FastVideo/blob/fb5e8fff0ee54d572b5847563faf62abf0338c53/gb10-qat/nvfp4-masked-groups/fig-b-nvfp4-mask.png",
+    "vault_path": "assets/images/1036d11375e20315/84c5b6102781cebad263.png",
+    "sha256": "84c5b6102781cebad263cb17b73d23ba72ef3c726a648899819679acaf57b626"
+  }
+]

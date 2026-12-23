@@ -1,0 +1,26 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261104T062714-8a841120/figures/97b6c17a7abd7c76.png",
+    "caption": "Strata Fig6：GPU layer-first与host page-first布局解耦；GPU I/O时做offset转换。原图裁切，非重绘。",
+    "figure": "Fig6，PDF第7页/正文第6页",
+    "source_url": "https://www.usenix.org/system/files/osdi26-xie-zhiqiang.pdf",
+    "vault_path": "assets/images/403b4897edab7160/47736fe758abea72a4f0.png",
+    "sha256": "47736fe758abea72a4f0358bbafa9fb704ef0d23397e1cca8f5031ce20319bf9"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261104T062714-8a841120/figures/1db02e6be5c42c76.png",
+    "caption": "Strata Fig7：delay hit、balanced batch、stall hiding调度示意，非GPU实测timeline。",
+    "figure": "Fig7，PDF第7页/正文第6页",
+    "source_url": "https://www.usenix.org/system/files/osdi26-xie-zhiqiang.pdf",
+    "vault_path": "assets/images/403b4897edab7160/a5578535be766a6295ed.png",
+    "sha256": "a5578535be766a6295edb8639184c24f661015cbcf6c0208d42554b587295f34"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261104T062714-8a841120/figures/9d186df62192fd0c.png",
+    "caption": "Strata Fig13：DeepSeek-V3，8×H20，page32，12req/s；原layout与page-first的TTFT/throughput，作者报告非本机复现。",
+    "figure": "Fig13，PDF第13页/正文第12页",
+    "source_url": "https://www.usenix.org/system/files/osdi26-xie-zhiqiang.pdf",
+    "vault_path": "assets/images/403b4897edab7160/14c90dac324ab70dee53.png",
+    "sha256": "14c90dac324ab70dee537533f8948c13e7cbff2ee95e6fcb4df102b28e69cf54"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261120T063206-70d642c4/figures/5a0d307392bda50e.png",
+    "caption": "NVFP4-MLA图1：二维块、解耦通道残差、FP4计算，以及PD尾块与投机ring流程；作者原图裁取。",
+    "figure": "Figure 1, p2",
+    "source_url": "https://arxiv.org/pdf/2611.18972v1",
+    "vault_path": "assets/images/bc2d577d10a21214/68d44da5d6ff884c14da.png",
+    "sha256": "68d44da5d6ff884c14da62dba1be314744821906032029787183193a4eacff70"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261120T063206-70d642c4/figures/d164b9cbee2fe410.png",
+    "caption": "图5/6：Rubin单attention kernel形状扫描与R1 PD serving的Pareto曲线；不是固定部署全模型普适加速。",
+    "figure": "Figures 5-6, p9",
+    "source_url": "https://arxiv.org/pdf/2611.18972v1",
+    "vault_path": "assets/images/bc2d577d10a21214/d6bcfbd4191a31e3484c.png",
+    "sha256": "d6bcfbd4191a31e3484c4324c64134fe8e155f3c33b6a87985d34d60ea77e71d"
+  }
+]

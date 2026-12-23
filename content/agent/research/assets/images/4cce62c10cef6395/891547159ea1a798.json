@@ -1,0 +1,10 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261108T063028-e078674e/evidence/4cce62c10cef6395/nvlink-c2c.webp",
+    "caption": "NVIDIA地址映射背景图：CPU/GPU物理内存共享地址空间；不表示NIC注册随物理页迁移自动更新，也不是NCCL2530性能证据。",
+    "figure": "补充背景 Fig1（NVIDIA 2025-09-05）",
+    "source_url": "https://developer.nvidia.com/blog/accelerate-large-scale-llm-inference-and-kv-cache-offload-with-cpu-gpu-memory-sharing/",
+    "vault_path": "assets/images/4cce62c10cef6395/7d008dd6ddf53a708121.webp",
+    "sha256": "7d008dd6ddf53a708121edee332747278cc0646a786329f2419c6f6cb99aca0f"
+  }
+]

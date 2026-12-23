@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261121T063237-ef306168/figures/36c57b5c932b7fad.png",
+    "caption": "db-SP原图5：head/block分配、时延预测选择及逆重排流程；PDF第6页裁取。",
+    "figure": "Figure 5",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/db988b089d8d97d0f159c15ed0be6a71-Paper-Conference.pdf",
+    "vault_path": "assets/images/8775bee107dcdc21/e52c7427457bdadea28d.png",
+    "sha256": "e52c7427457bdadea28dd6877f396cb0b9100fbb0ee06a57419378963e1beb1d"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261121T063237-ef306168/figures/3eb894e826938736.png",
+    "caption": "db-SP原表6：8A800/Wan/PARO的attention收益、重排/交换开销及总延迟；不要重复扣除overlapped时间。",
+    "figure": "Table 6",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/db988b089d8d97d0f159c15ed0be6a71-Paper-Conference.pdf",
+    "vault_path": "assets/images/8775bee107dcdc21/cffe480953aedb1bb57e.png",
+    "sha256": "cffe480953aedb1bb57ea5b0efdf263b4f73285e0d47761c65658624071427eb"
+  }
+]

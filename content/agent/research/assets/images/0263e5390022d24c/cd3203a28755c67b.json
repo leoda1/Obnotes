@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261128T063320-31e5a4dd/figures/d47e229637eb460a.png",
+    "figure": "Figure 6",
+    "caption": "Attention与DiT计时分别展示；DiT各方法采用各自默认步数。RTX5090 14B此图的多方法DiT基线含CPU offload，不同于Table20的外推全流水线。",
+    "source_url": "https://arxiv.org/html/2611.33268v1#S5.F6",
+    "vault_path": "assets/images/0263e5390022d24c/421ad68b6165235fbac8.png",
+    "sha256": "421ad68b6165235fbac83451abd39ac5b0b1357c629123184feb331302e7c17e"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261128T063320-31e5a4dd/figures/eefceffa0b34cbcf.png",
+    "figure": "Table 20",
+    "caption": "RTX5090 14B逐步消融：中间BF16配置为estimated，最终11.64秒为measured；273×同时包含减少步数、量化和更换TAEHV decoder。",
+    "source_url": "https://arxiv.org/html/2611.33268v1#A1.T20",
+    "vault_path": "assets/images/0263e5390022d24c/870c0098b16c14d874c4.png",
+    "sha256": "870c0098b16c14d874c460c42769ec23d035975870342c261779aef12eb67c5c"
+  }
+]

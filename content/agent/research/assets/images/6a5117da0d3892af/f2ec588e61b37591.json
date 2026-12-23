@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261122T063109-733e3dea/figures/032512b17fc61d85.png",
+    "caption": "AscMLA图2：PV-first量化、K尺度拟合及共享FP4 payload的QK/PV数据流；原PDF第3页裁取。",
+    "figure": "Figure 2",
+    "source_url": "https://arxiv.org/pdf/2611.26106v1",
+    "vault_path": "assets/images/6a5117da0d3892af/00a1b054aeb28d41a3d8.png",
+    "sha256": "00a1b054aeb28d41a3d85e08eed88332c11317a50efdcdf56b856ff9c84dd82f"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261122T063109-733e3dea/figures/2320bcbeabc7caba.png",
+    "caption": "AscMLA图6/表IV：Kimi-K2.6 4P4D、64K输入/4K输出、最高1.8请求每秒；叉号为SLO违例，非无条件速度对照。",
+    "figure": "Figure 6 / Table IV",
+    "source_url": "https://arxiv.org/pdf/2611.26106v1",
+    "vault_path": "assets/images/6a5117da0d3892af/b88839e150396e8c1dcd.png",
+    "sha256": "b88839e150396e8c1dcd32276315e107e5516a7c65d985d6afd49af9d63bebd7"
+  }
+]

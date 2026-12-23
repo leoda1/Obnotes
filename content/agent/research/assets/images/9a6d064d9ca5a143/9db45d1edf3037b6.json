@@ -1,0 +1,10 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261112T063040-7f48519a/evidence/9a6d064d9ca5a143/numa-throughput.png",
+    "caption": "作者13尺寸×4配置×3次原始扫点图。单位Gb/s，阴影为min-max；与正文32KiB专项是独立实验系列。",
+    "figure": "NUMA吞吐原图",
+    "source_url": "https://github.com/kvcache-ai/Mooncake/blob/3c20f23786768f7d44655dcf2ec6b7f0f8c32da3/mooncake-transfer-engine/tent/config/figures/numa-throughput.png",
+    "vault_path": "assets/images/9a6d064d9ca5a143/8b86f45eb5570b418127.png",
+    "sha256": "8b86f45eb5570b4181272dfa5aec8857e2c34f8609061b1c5868de3b759b09e0"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261107T062634-99ff5fec/figures/8762a6938f74a4f4.png",
+    "caption": "ECHO原图：decode的TMA/GEMM/prefetch流水与prefill跨Q-block预取，预测不替代最终补回。",
+    "figure": "Fig10–11，PDF11页/正文26页",
+    "source_url": "https://www.usenix.org/system/files/osdi26-liu-guangda.pdf",
+    "vault_path": "assets/images/8aef8256bbca6130/250a63e2637e928ddde0.png",
+    "sha256": "250a63e2637e928ddde0dcec3ae53e593ae2ce29c3f86f2aa14fcab454838c4c"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261107T062634-99ff5fec/figures/374c23f4f99ffcf7.png",
+    "caption": "ECHO原图：80K–100K输入、8H20、预计算KV；不同并行/容量基线，数字标有效batch。",
+    "figure": "Fig12，PDF12页/正文27页",
+    "source_url": "https://www.usenix.org/system/files/osdi26-liu-guangda.pdf",
+    "vault_path": "assets/images/8aef8256bbca6130/157b31bc6c70fbd2b886.png",
+    "sha256": "157b31bc6c70fbd2b886d9746139ba48f201917c0131edaf8a54957f1c05b534"
+  }
+]

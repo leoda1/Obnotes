@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261124T062804-f83a1028/figures/243adb288666087c.png",
+    "caption": "CRAFT 图7：四层四设备的算法示例，按收益分配副本再分配GPU容量；原图含完整图注，并非四GPU服务测试。",
+    "figure": "Figure 7, main paper p7",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/3a7f9e485845dac27423375c934cb4db-Paper-Conference.pdf",
+    "vault_path": "assets/images/9e0b0e8732698eb3/a1505c50bdf022ed1331.png",
+    "sha256": "a1505c50bdf022ed13316cef69466e082b541100a3ab70807a7deca6505686f5"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261124T062804-f83a1028/figures/4458169b2c296c1c.png",
+    "caption": "CRAFT 图9：副本数提高时均衡度与goodput不单调一致；均相对BASE，红叉为EPLB，横轴对数刻度。",
+    "figure": "Figure 9, main paper p10",
+    "source_url": "https://proceedings.mlsys.org/paper_files/paper/2026/file/3a7f9e485845dac27423375c934cb4db-Paper-Conference.pdf",
+    "vault_path": "assets/images/9e0b0e8732698eb3/e0869e3ebdee3eb00828.png",
+    "sha256": "e0869e3ebdee3eb008283a3ce624c09a3cf1642801261d2ef964709911ef3e62"
+  }
+]

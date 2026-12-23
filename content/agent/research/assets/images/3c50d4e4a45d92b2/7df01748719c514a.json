@@ -1,0 +1,34 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261116T062748-a6ff0fa5/evidence/3c50d4e4a45d92b2/per-window.png",
+    "caption": "作者项目原图：逐token与窗口量化。图上误差百分比为方法示意，不是目标模型统一测量值。",
+    "figure": "Per-window quantization原图",
+    "source_url": "https://github.com/leapquant/LeapQuant/blob/61434a9941f88b5ce981278184703c62d43d14f3/assets/per_window.png",
+    "vault_path": "assets/images/3c50d4e4a45d92b2/19c0f29cb001225e2476.png",
+    "sha256": "19c0f29cb001225e2476f5ad5a8a50e41c6a5457635ced30a10b0448b883b7b6"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261116T062748-a6ff0fa5/figures/41f5bf2fb007123f.png",
+    "caption": "论文图4：边界低位residual、补偿rank-one项和窗口真实更新共同重构状态。",
+    "figure": "图4 PDF第5页",
+    "source_url": "https://arxiv.org/pdf/2609.38166v2",
+    "vault_path": "assets/images/3c50d4e4a45d92b2/0a2c9a1b2b6ac9f1135c.png",
+    "sha256": "0a2c9a1b2b6ac9f1135cbfbc191c014e237ba3f182cc1b79962aff4a78a5489c"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261116T062748-a6ff0fa5/figures/18d28074809d5988.png",
+    "caption": "论文图9：offline吞吐包含容量和decode收益；GLM为每GPU，Kimi使用另一模型的长度分布。不能当在线PD结果。",
+    "figure": "图9 PDF第9页",
+    "source_url": "https://arxiv.org/pdf/2609.38166v2",
+    "vault_path": "assets/images/3c50d4e4a45d92b2/125a033ff19b9ba561f2.png",
+    "sha256": "125a033ff19b9ba561f24ac50b49820c67df21b33b03032940b9db1a25f0dbff"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261116T062748-a6ff0fa5/figures/13008deee6ab8766.png",
+    "caption": "论文表6的Kimi-Linear-48B-A3B部分。列依次为GSM8K、AIME、GPQA、LiveCodeBench、MMLU-Pro；只评8bit，非Kimi-K3。",
+    "figure": "表6 Kimi部分 PDF第18页",
+    "source_url": "https://arxiv.org/pdf/2609.38166v2",
+    "vault_path": "assets/images/3c50d4e4a45d92b2/f5394ef17050f2cb925a.png",
+    "sha256": "f5394ef17050f2cb925ac987dd65a7894ae04ea1ffbf12e5d28250375e7dffe6"
+  }
+]

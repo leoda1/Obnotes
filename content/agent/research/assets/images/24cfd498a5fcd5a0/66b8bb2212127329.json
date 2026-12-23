@@ -1,0 +1,18 @@
+[
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261107T062634-99ff5fec/figures/f00feac24272fe4e.png",
+    "caption": "SwiftEP原图：dispatch的TMA push、combine的pull reduce，以及大hidden load与小metadata传输重叠。",
+    "figure": "Fig13–14，PDF10页/正文1081页",
+    "source_url": "https://www.usenix.org/system/files/nsdi26-li-xingyi.pdf",
+    "vault_path": "assets/images/24cfd498a5fcd5a0/4fb82668baca637964e6.png",
+    "sha256": "4fb82668baca637964e605e3e49a4fb46b9de570ba9af31e8a45166e94c78b5f"
+  },
+  {
+    "local_path": "/Users/joker/.local/share/fetch-tech/runs/20261107T062634-99ff5fec/figures/9fcad4c1de77f043.png",
+    "caption": "SwiftEP原图：SM与带宽消融；RBF单独融合的下降说明节省copy不保证加速。",
+    "figure": "Fig15–16，PDF11页/正文1082页",
+    "source_url": "https://www.usenix.org/system/files/nsdi26-li-xingyi.pdf",
+    "vault_path": "assets/images/24cfd498a5fcd5a0/44bcaff07e6430ef4498.png",
+    "sha256": "44bcaff07e6430ef44983bfb898a9df2e6e5be1bb3bfe6c6e25f34490278e69a"
+  }
+]

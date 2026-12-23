@@ -1,7 +1,5 @@
 # PCP / DCP：计算、KV 布局与块轮转
 
-> 基于 2026-09-10 本地 SGLang 代码。TP8 + DCP8 的收益以共享 latent KV 的 MLA 模型为例，其他 attention 结构不能直接套用相同收益。
-
 ## 1. Prefill 为什么可以并行，decode 为什么逐步生成
 
 Prefill 开始时，整个 prompt 已知，所有 token 的 embedding 可以直接得到。Decode 的下一个输入 token 要从上一步 logits 中采样，因此普通自回归生成必须逐步进行。
@@ -71,15 +69,19 @@ TP8、DCP1：每卡 H/8 个 query heads × 全部 N 个历史 KV
 TP8、DCP8：每卡 H   个 query heads × 本地约 N/8 个历史 KV
 ```
 
-**Gather 的是各 rank 的 query head 分片，通常一次 all-gather 拼出 DCP 组内所需的 query heads；不是每次只 gather 一个 head，也不是 gather 全部历史 KV。**
+**Gather 的是各 rank 的 query head 分片，通常一次 all-gather 拼出 DCP 组内所需的 query heads;**
 
 每层的典型过程：
 
 1. 各 TP rank 生成本地 query head 分片。
 2. 沿 head 维度 all-gather Q。
 3. 各 rank 用这些 Q 对自己的约 1/8 KV 做局部 attention。
-4. 合并局部 softmax 归一化信息与输出，再把输出分回相应 TP head 分片。
+4. all-gather lse 后合并局部 softmax 归一化信息与输出，再把输出rs分回相应 TP head 分片。
 5. 继续模型后续计算。
+
+其中第 4 步的计算如下：
+![image.png](https://liuda-1370225914.cos.ap-beijing.myqcloud.com/obsidian/picgo/20261028190819778.png)
+
 
 当前 Triton decode 路径明确使用 Q all-gather 和 `cp_lse_ag_out_rs_mha` 归并；其他 backend 的具体通信实现需分别核对。
 
@@ -97,10 +99,10 @@ MLA 的多个 query heads 共享 latent KV。普通 TP 可以切 query heads，�
 
 假设一个请求所有层的 MLA KV 总计 8 GB：
 
-| 配置 | 每卡 KV | 8 卡合计 KV |
-|---|---:|---:|
-| TP8、DCP1，KV 复制 | 约 8 GB | 约 64 GB |
-| TP8、DCP8，KV 分片 | 约 1 GB | 约 8 GB |
+| 配置             |  每卡 KV | 8 卡合计 KV |
+| -------------- | -----: | -------: |
+| TP8、DCP1，KV 复制 | 约 8 GB |  约 64 GB |
+| TP8、DCP8，KV 分片 | 约 1 GB |   约 8 GB |
 
 这是 KV 的理想化示例，不包括权重、其他 buffer 和 padding。
 
