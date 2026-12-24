@@ -210,6 +210,15 @@ async function buildQuartz(argv: Argv, mut: Mutex, clientRefresh: () => void) {
 
   try {
     await emitContent(ctx, filteredContent)
+    // Only a public, browser-safe Mapbox token may enter the published site.
+    const token = process.env.MAPBOX_PUBLIC_TOKEN?.trim()
+    if (token && !/^pk\.[\w-]+\.[\w-]+$/.test(token)) {
+      throw new Error("MAPBOX_PUBLIC_TOKEN must be a public Mapbox token (pk.)")
+    }
+    await fs.promises.writeFile(
+      joinSegments(argv.output, "static/mapbox/config.json"),
+      JSON.stringify({ token: token || null }),
+    )
     if (isOffline(argv)) {
       await rewriteOfflineRedirects(argv.output, ctx.allSlugs)
       await bundleOfflineAssets(argv.output)

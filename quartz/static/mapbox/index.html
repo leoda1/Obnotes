@@ -125,13 +125,21 @@
       button.onclick = async () => {
         button.disabled = true
         button.textContent = "地图加载中…"
-        const base = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl"
+        const base = "https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl"
         const css = document.createElement("link")
         css.rel = "stylesheet"
         css.href = base + ".css"
         const js = document.createElement("script")
         js.src = base + ".js"
         try {
+          const response = await fetch("./config.json", { cache: "no-store" })
+          if (!response.ok) throw new Error("Map configuration unavailable")
+          const { token } = await response.json()
+          if (!token?.startsWith("pk.")) {
+            button.textContent = "地图暂未配置"
+            button.disabled = false
+            return
+          }
           await Promise.all(
             [css, js].map(
               (el) =>
@@ -142,6 +150,7 @@
                 }),
             ),
           )
+          mapboxgl.accessToken = token
           button.hidden = true
           initMap()
         } catch (error) {
@@ -155,11 +164,11 @@
     </script>
     <script>
       function initMap() {
-        const map = new maplibregl.Map({
+        const map = new mapboxgl.Map({
           container: "map",
-          style: "https://tiles.openfreemap.org/styles/liberty",
-          zoom: 2,
-          center: [105, 36],
+          style: "mapbox://styles/mapbox/standard",
+          zoom: 1,
+          center: [30, 15],
         })
 
         let pinsByType = {}
@@ -188,7 +197,7 @@
               m.className = `pin pin--${type}`
               if (pin?.name) m.title = String(pin.name)
 
-              new maplibregl.Marker({ element: m }).setLngLat([lng, lat]).addTo(map)
+              new mapboxgl.Marker({ element: m }).setLngLat([lng, lat]).addTo(map)
             } catch {
               // ignore bad pin
             }
