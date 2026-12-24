@@ -1,4 +1,5 @@
 ---
+title: C++
 aliases:
   - "C++/index"
 ---

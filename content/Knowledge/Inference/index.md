@@ -1,5 +1,5 @@
 ---
-title: 推理
+title: Inference
 type: moc
 ---
 

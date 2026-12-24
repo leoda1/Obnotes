@@ -1,5 +1,5 @@
 ---
-title: 推理系统
+title: Inference
 type: moc
 ---
 

@@ -1,7 +1,7 @@
 ---
 aliases:
   - "tool/index"
-title: 工具
+title: Tools
 type: moc
 ---
 

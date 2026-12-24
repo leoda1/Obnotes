@@ -1,5 +1,5 @@
 ---
-title: 通信
+title: Communication
 type: moc
 ---
 

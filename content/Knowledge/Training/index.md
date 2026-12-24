@@ -1,5 +1,5 @@
 ---
-title: 训练
+title: Training
 type: moc
 ---
 
