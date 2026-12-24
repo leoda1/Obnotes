@@ -83,7 +83,7 @@
     </style>
   </head>
   <body>
-    <button id="load-map" type="button">点击查看足迹地图</button>
+    <button id="load-map" type="button" hidden>地图加载失败，点击重试</button>
     <div id="map"></div>
 
     <script type="application/json" id="pins">
@@ -122,7 +122,7 @@
     </div>
     <script>
       const button = document.getElementById("load-map")
-      button.onclick = async () => {
+      async function loadMap() {
         button.disabled = true
         button.textContent = "地图加载中…"
         const base = "https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl"
@@ -137,7 +137,7 @@
           const { token } = await response.json()
           if (!token?.startsWith("pk.")) {
             button.textContent = "地图暂未配置"
-            button.disabled = false
+            button.hidden = button.disabled = false
             return
           }
           await Promise.all(
@@ -204,6 +204,8 @@
           }
         }
       }
+      button.onclick = loadMap
+      loadMap()
     </script>
   </body>
 </html>

@@ -1,24 +1,19 @@
 ---
 title: Home
 ---
-
 ## 关于我
 
-INFJ(工作时 INTJ), ai infra 牛马，路亚/咖啡/萨克斯/撸铁/摄影/摩托车/羽毛球/大厨(自封)
+INFJ(工作时 INTJ)，ai infra 牛马，路亚/咖啡/萨克斯/撸铁/摄影/摩托车/羽毛球/大厨(自封)
 
-理想是在阿勒泰有湖的雪山脚下买个木屋，睡醒了喝 double shot，然后带着相机和路亚骑着摩托车去抽亮片，然后碳烤狗鱼，围着篝火吹萨克斯。
+理想是在阿勒泰雪山脚下，湖边有个木屋，睡醒了喝 double shot，然后带着相机和路亚骑着摩托车去抽亮片，然后碳烤狗鱼，围着篝火吹萨克斯。
 
 我的 github：https://github.com/leoda1
 
 ## 📚 主要内容
-- **[[overall|NCCL 架构]]** - NCCL源码和二次开发
-- **[[CUDA/index|CUDA 编程]]** - CUDA指南和一些接口review
-- **[PyTorch](./torch/)** - 一些边角料
-- **[[Megatron/index|Megatron]]** - LLM训练和优化
-- **[[Inference/index|推理系统]]** - 推理框架、KV Cache 管理与跨节点传输
-- **[[CUDA/PTX/basic/Parallel Thread Execution(PTX) Programming Guide|PTX]]** - 并行线程执行汇编
-- **[[Big Feature/index|Big Feature]]** - 公司/自己的R&D project
-- **[[Z-Essays/index|Essays]]** 闲来无事
+- **[[Projects/index|Projects]]** - 最近做的项目、优化记录和踩的坑
+- **[[Knowledge/index|Knowledge]]** - 训练、推理、通信、GPU、存储
+- [[Knowledge/Training/index|训练]] · [[Knowledge/Inference/index|推理]] · [[Knowledge/Communication/index|通信]] · [[CUDA/index|CUDA]] · [[Knowledge/Engineering/index|C++ 和工具]]
+- [[agent/research/index|Research]] · [[Z-Essays/index|Essays]]
 
 ## 🦶足迹
 
