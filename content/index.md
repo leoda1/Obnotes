@@ -13,7 +13,7 @@ INFJ(工作时 INTJ), ai infra 牛马，路亚/咖啡/萨克斯/撸铁/摄影/�
 ## 📚 主要内容
 - **[[overall|NCCL 架构]]** - NCCL源码和二次开发
 - **[[CUDA/index|CUDA 编程]]** - CUDA指南和一些接口review
-- **[[pytorch/index|PyTorch]]** - 一些边角料
+- **[PyTorch](./torch/)** - 一些边角料
 - **[[Megatron/index|Megatron]]** - LLM训练和优化
 - **[[Inference/index|推理系统]]** - 推理框架、KV Cache 管理与跨节点传输
 - **[[CUDA/PTX/basic/Parallel Thread Execution(PTX) Programming Guide|PTX]]** - 并行线程执行汇编

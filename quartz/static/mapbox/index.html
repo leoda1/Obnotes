@@ -1,11 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
     <title>Map</title>
     <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
-    <link href="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.css" rel="stylesheet" />
-    <script src="https://api.mapbox.com/mapbox-gl-js/v3.17.0/mapbox-gl.js"></script>
+    <style>
+      #load-map {
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        border: 1px solid #819b98;
+        border-radius: 8px;
+        background: #edf4f2;
+        color: #284b63;
+        font: 600 16px system-ui;
+      }
+      #load-map:disabled {
+        cursor: progress;
+      }
+      #load-map:not([hidden]) ~ #map,
+      #load-map:not([hidden]) ~ #legend {
+        display: none;
+      }
+    </style>
     <style>
       html,
       body {
@@ -18,15 +35,6 @@
         width: 100%;
         height: 100%;
       }
-      /* Hide all Mapbox UI controls (attribution, logo, etc.).
-         Note: this may violate Mapbox attribution requirements. */
-      .mapboxgl-ctrl-top-left,
-      .mapboxgl-ctrl-top-right,
-      .mapboxgl-ctrl-bottom-left,
-      .mapboxgl-ctrl-bottom-right {
-        display: none !important;
-      }
-
       .pin {
         width: 10px;
         height: 10px;
@@ -43,9 +51,14 @@
 
       #legend {
         position: absolute;
-        right: 8px;
-        bottom: 8px;
-        font: 12px/1.2 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        left: 8px;
+        top: 8px;
+        font:
+          12px/1.2 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
         color: #111;
         background: rgba(255, 255, 255, 0.75);
         padding: 4px 6px;
@@ -70,6 +83,7 @@
     </style>
   </head>
   <body>
+    <button id="load-map" type="button">点击查看足迹地图</button>
     <div id="map"></div>
 
     <script type="application/json" id="pins">
@@ -79,12 +93,12 @@
           { "name": "2001.11-2018 上海", "coords": [121.4692071, 31.2322758] }
         ],
         "travel": [
-          { "name": "2024.5 首尔", "coords": [126.9780, 37.5665] },
+          { "name": "2024.5 首尔", "coords": [126.978, 37.5665] },
           { "name": "2018-2019 安徽", "coords": [117.227239, 31.820586] },
           { "name": "2025.12 武汉", "coords": [114.2999353, 30.5951051] },
           { "name": "2022.6 杭州", "coords": [120.2052342, 30.2489634] },
           { "name": "2024 天津", "coords": [117.18149537954292, 39.138415976282225] },
-          { "name": "2023.1.20 张家口" , "coords": [114.90579114088825, 40.785552919775405] },
+          { "name": "2023.1.20 张家口", "coords": [114.90579114088825, 40.785552919775405] },
           { "name": "2025.8 乌兰察布", "coords": [113.27607955564014, 40.98286682056426] },
           { "name": "2023.5 鄂尔多斯", "coords": [109.99679532465939, 39.64625202300764] },
           { "name": "2023.12 沈阳", "coords": [123.4315, 41.8057] },
@@ -92,53 +106,92 @@
           { "name": "2024.12 哈尔滨", "coords": [126.88266103699114, 45.693695933924985] },
           { "name": "2022.2 嘉兴", "coords": [120.79936093571143, 30.75162168579964] },
           { "name": "2024.3 安吉", "coords": [119.68877730633905, 30.6423527501603] },
-          { "name": "2020.8 厦门", "coords": [118.0894, 24.4795] }
+          { "name": "2020.8 厦门", "coords": [118.0894, 24.4795] },
+          { "name": "2026.5 新疆阿勒泰", "coords": [88.1396, 47.8484] },
+          { "name": "2026.5 新疆塔里木湖", "coords": [85.6, 41.2] },
+          { "name": "2026.5 新疆伊犁", "coords": [81.3241, 43.9168] },
+          { "name": "2026.9 苏州西山岛", "coords": [120.4338, 31.0846] },
+          { "name": "2026.11 安徽合肥", "coords": [117.2272, 31.8206] }
         ]
       }
     </script>
 
-    <div id="legend">work <span class="swatch work" aria-label="#22c55e"></span> travel <span class="swatch travel" aria-label="#eab308"></span></div>
+    <div id="legend">
+      work <span class="swatch work" aria-label="#22c55e"></span> travel
+      <span class="swatch travel" aria-label="#eab308"></span>
+    </div>
     <script>
-      // NOTE: Use a PUBLIC token (pk.*) in browser code.
-      // Replace the value below with your own Mapbox public token.
-
-      const map = new mapboxgl.Map({
-        container: "map",
-        style: "mapbox://styles/mapbox/standard",
-        zoom: 1,
-        center: [30, 15],
-        attributionControl: false,
-      });
-
-      let pinsByType = {};
-      try {
-        const pinsEl = document.getElementById("pins");
-        const raw = pinsEl ? pinsEl.textContent : "{}";
-        pinsByType = raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        console.warn("Invalid pins JSON", e);
-        pinsByType = {};
+      const button = document.getElementById("load-map")
+      button.onclick = async () => {
+        button.disabled = true
+        button.textContent = "地图加载中…"
+        const base = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl"
+        const css = document.createElement("link")
+        css.rel = "stylesheet"
+        css.href = base + ".css"
+        const js = document.createElement("script")
+        js.src = base + ".js"
+        try {
+          await Promise.all(
+            [css, js].map(
+              (el) =>
+                new Promise((resolve, reject) => {
+                  el.onload = resolve
+                  el.onerror = reject
+                  document.head.append(el)
+                }),
+            ),
+          )
+          button.hidden = true
+          initMap()
+        } catch (error) {
+          css.remove()
+          js.remove()
+          button.hidden = button.disabled = false
+          button.textContent = "地图加载失败，点击重试"
+          console.warn(error)
+        }
       }
+    </script>
+    <script>
+      function initMap() {
+        const map = new maplibregl.Map({
+          container: "map",
+          style: "https://tiles.openfreemap.org/styles/liberty",
+          zoom: 2,
+          center: [105, 36],
+        })
 
-      for (const [type, pins] of Object.entries(pinsByType)) {
-        if (!Array.isArray(pins)) continue;
-        for (const pin of pins) {
-          const coords = pin?.coords;
-          if (!Array.isArray(coords) || coords.length !== 2) continue;
-          const lng = Number(coords[0]);
-          const lat = Number(coords[1]);
-          if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue;
-          // Guard against swapped / invalid coordinates so one bad pin doesn't break all.
-          if (lng < -180 || lng > 180 || lat < -90 || lat > 90) continue;
+        let pinsByType = {}
+        try {
+          const pinsEl = document.getElementById("pins")
+          const raw = pinsEl ? pinsEl.textContent : "{}"
+          pinsByType = raw ? JSON.parse(raw) : {}
+        } catch (e) {
+          console.warn("Invalid pins JSON", e)
+          pinsByType = {}
+        }
 
-          try {
-            const m = document.createElement("div");
-            m.className = `pin pin--${type}`;
-            if (pin?.name) m.title = String(pin.name);
+        for (const [type, pins] of Object.entries(pinsByType)) {
+          if (!Array.isArray(pins)) continue
+          for (const pin of pins) {
+            const coords = pin?.coords
+            if (!Array.isArray(coords) || coords.length !== 2) continue
+            const lng = Number(coords[0])
+            const lat = Number(coords[1])
+            if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue
+            // Guard against swapped / invalid coordinates so one bad pin doesn't break all.
+            if (lng < -180 || lng > 180 || lat < -90 || lat > 90) continue
 
-            new mapboxgl.Marker({ element: m }).setLngLat([lng, lat]).addTo(map);
-          } catch {
-            // ignore bad pin
+            try {
+              const m = document.createElement("div")
+              m.className = `pin pin--${type}`
+              if (pin?.name) m.title = String(pin.name)
+
+              new maplibregl.Marker({ element: m }).setLngLat([lng, lat]).addTo(map)
+            } catch {
+              // ignore bad pin
+            }
           }
         }
       }

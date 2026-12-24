@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+extends: default
+configuration:
+  pageTitle: Leoda
+  baseUrl: leoda1.cn
+  analytics: null
+  prefetch: hover
+  fonts:
+    fontOrigin: selfHosted
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+    - .space
+    - .trash
+    - .makemd
+    - .claude
