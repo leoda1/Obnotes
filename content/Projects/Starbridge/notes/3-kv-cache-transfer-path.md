@@ -36,8 +36,3 @@ worker 对 chunk 中每个 Decode session 取目标页索引，再按下列顺�
 
 
 **Custom memory pool** 是 Mooncake 使用的自定义 CUDA 内存池；它不决定走不走 slice，只在已经进入 `send_kvcache`/`_send_kvcache_generic` 后改变提交粒度。通用路径先用 `group_concurrent_contiguous` 把源、目标索引都连续的页并成 span；MHA/GQA 的 K、V 分开列出，所以是每层 K 和 V 各一个、共 `2L` 个 batch；MLA 每层一个 latent 条目，共 `L` 个 batch。
-
-
-
-![[3-kv-cache-transfer-path 2026-10-26 19.57.49.excalidraw.svg]]
-%%[[3-kv-cache-transfer-path 2026-10-26 19.57.49.excalidraw.md|🖋 Edit in Excalidraw]]%%

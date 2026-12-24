@@ -15,3 +15,7 @@ configuration:
     - .trash
     - .makemd
     - .claude
+plugins:
+  - source: "@quartz-community/footer"
+    layout:
+      condition: not-index
